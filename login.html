@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="logo.webp">
+  <title>Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #f8fafc, #f0fdfa);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+      padding: 2rem;
+      max-width: 400px;
+      margin: auto;
+    }
+    .gradient-btn {
+      background: linear-gradient(to right, #3b82f6, #10b981);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    .gradient-btn:hover {
+      opacity: 0.9;
+    }
+    .secondary-btn {
+      background: linear-gradient(to right, #6b7280, #9ca3af);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    .secondary-btn:hover {
+      opacity: 0.9;
+    }
+    .outline-btn {
+      background: transparent;
+      color: #3b82f6;
+      border: 2px solid #3b82f6;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    .outline-btn:hover {
+      background: #3b82f6;
+      color: white;
+    }
+    .hidden {
+      display: none;
+    }
+    .error-message {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    .success-message {
+      color: #10b981;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    .forgot-password-link {
+      color: #3b82f6;
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .forgot-password-link:hover {
+      text-decoration: underline;
+    }
+    .otp-input {
+      width: 50px;
+      height: 50px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: bold;
+      border: 2px solid #d1d5db;
+      border-radius: 0.5rem;
+      margin: 0 5px;
+    }
+    .otp-input:focus {
+      border-color: #3b82f6;
+      outline: none;
+    }
+    .otp-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .timer {
+      color: #ef4444;
+      font-weight: bold;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .resend-otp {
+      text-align: center;
+      margin: 15px 0;
+    }
+    .resend-link {
+      color: #3b82f6;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .resend-link:hover {
+      color: #2563eb;
+    }
+    .resend-link.disabled {
+      color: #9ca3af;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+  <!-- Banner -->
+  <div class="mb-8 text-center">
+    <div class="rounded-2xl overflow-hidden">
+      <img src="https://tse2.mm.bing.net/th/id/OIP._aKMqZUuUL8maViYZm0aEgHaCq?pid=Api&P=0&h=180" alt="Banner">
+    </div>
+    <h1 class="text-4xl font-bold mt-4 text-gray-800">Smart Attendance</h1>
+    <p class="text-gray-600">Modern. Efficient. Reliable.</p>
+  </div>
+
+  <!-- Login Card -->
+  <div class="card">
+    <h2 class="text-2xl font-bold text-center text-green-600 mb-2">Welcome Back</h2>
+    <p class="text-gray-600 text-center mb-4">Sign in to access your attendance dashboard</p>
+    
+    <!-- Role Dropdown -->
+    <label class="block text-gray-700 mb-1">I am a...</label>
+    <select id="role" class="w-full border rounded-lg p-2 mb-4">
+      <option value="">Select your role</option>
+      <option value="student">🎓 Student</option>
+      <option value="teacher">👨‍🏫 Teacher</option>
+      <option value="admin">🛡️ Admin</option>
+    </select>
+
+    <!-- Login Form -->
+    <div id="loginFields" class="hidden">
+      <!-- ID Number -->
+      <label class="block text-gray-700 mb-1">ID Number</label>
+      <input type="text" id="idcard_no" placeholder="Enter your ID number" class="w-full border rounded-lg p-2 mb-3">
+
+      <!-- Email -->
+      <label class="block text-gray-700 mb-1">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" class="w-full border rounded-lg p-2 mb-3">
+
+      <!-- Password -->
+      <label class="block text-gray-700 mb-1">Password</label>
+      <input type="password" id="password" placeholder="Enter your password" class="w-full border rounded-lg p-2 mb-2">
+
+      <!-- Forgot Password Link -->
+      <div class="text-right mb-4">
+        <a class="forgot-password-link" id="forgotPasswordLink">Forgot your password?</a>
+      </div>
+
+      <!-- Error/Success Messages -->
+      <div id="message" class="mb-4"></div>
+
+      <!-- Action Buttons -->
+      <button class="gradient-btn" id="signInBtn">Sign In</button>
+      
+      <!-- Signup Link (Only for Student/Teacher) -->
+      <div id="signupSection" class="hidden mt-4 text-center">
+        <p class="text-gray-600 mb-2">Don't have an account?</p>
+        <button class="secondary-btn" id="signupBtn">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="card max-w-md">
+      <h3 class="text-xl font-bold text-center text-green-600 mb-4">Create Your Account</h3>
+      
+      <div id="signupMessage" class="mb-4"></div>
+      
+      <label class="block text-gray-700 mb-1">ID Number</label>
+      <input type="text" id="signupIdcard" placeholder="Enter your ID number" class="w-full border rounded-lg p-2 mb-3">
+      
+      <label class="block text-gray-700 mb-1">Email</label>
+      <input type="email" id="signupEmail" placeholder="Enter your email" class="w-full border rounded-lg p-2 mb-3">
+      
+      <label class="block text-gray-700 mb-1">Password</label>
+      <input type="password" id="signupPassword" placeholder="Create a password" class="w-full border rounded-lg p-2 mb-3">
+      
+      <label class="block text-gray-700 mb-1">Confirm Password</label>
+      <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" class="w-full border rounded-lg p-2 mb-4">
+      
+      <div class="flex gap-2">
+        <button class="gradient-btn flex-1" id="confirmSignupBtn">Sign Up</button>
+        <button class="secondary-btn flex-1" id="cancelSignupBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="card max-w-md">
+      <h3 class="text-xl font-bold text-center text-green-600 mb-4">Reset Your Password</h3>
+      
+      <div class="bg-blue-50 p-3 rounded-lg mb-4">
+        <p class="text-sm text-blue-800">Enter your ID number and email to receive OTP for password reset.</p>
+      </div>
+      
+      <div id="forgotPasswordMessage" class="mb-4"></div>
+      
+      <label class="block text-gray-700 mb-1">Role</label>
+      <select id="forgotPasswordRole" class="w-full border rounded-lg p-2 mb-3">
+        <option value="">Select your role</option>
+        <option value="student">🎓 Student</option>
+        <option value="teacher">👨‍🏫 Teacher</option>
+      </select>
+      
+      <label class="block text-gray-700 mb-1">ID Number</label>
+      <input type="text" id="forgotPasswordId" placeholder="Enter your ID number" class="w-full border rounded-lg p-2 mb-3">
+      
+      <label class="block text-gray-700 mb-1">Email</label>
+      <input type="email" id="forgotPasswordEmail" placeholder="Enter your email" class="w-full border rounded-lg p-2 mb-4">
+      
+      <div class="flex gap-2">
+        <button class="gradient-btn flex-1" id="sendOtpBtn">Send OTP</button>
+        <button class="secondary-btn flex-1" id="cancelForgotPasswordBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP Verification Modal -->
+  <div id="otpModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="card max-w-md">
+      <h3 class="text-xl font-bold text-center text-green-600 mb-4">Verify OTP</h3>
+      
+      <div class="bg-blue-50 p-3 rounded-lg mb-4">
+        <p class="text-sm text-blue-800">We've sent a 6-digit OTP to your email. Valid for 1 minute.</p>
+      </div>
+      
+      <div id="otpMessage" class="mb-4"></div>
+      
+      <!-- OTP Input -->
+      <div class="otp-container">
+        <input type="text" maxlength="1" class="otp-input" id="otp1" data-index="0">
+        <input type="text" maxlength="1" class="otp-input" id="otp2" data-index="1">
+        <input type="text" maxlength="1" class="otp-input" id="otp3" data-index="2">
+        <input type="text" maxlength="1" class="otp-input" id="otp4" data-index="3">
+        <input type="text" maxlength="1" class="otp-input" id="otp5" data-index="4">
+        <input type="text" maxlength="1" class="otp-input" id="otp6" data-index="5">
+      </div>
+      
+      <!-- Timer -->
+      <div id="otpTimer" class="timer">01:00</div>
+      
+      <!-- Resend OTP -->
+      <div class="resend-otp">
+        <span id="resendText">Didn't receive OTP? </span>
+        <a class="resend-link disabled" id="resendOtpLink">Resend OTP</a>
+      </div>
+      
+      <div class="flex gap-2 mt-4">
+        <button class="gradient-btn flex-1" id="verifyOtpBtn">Verify OTP</button>
+        <button class="secondary-btn flex-1" id="cancelOtpBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Password Modal -->
+  <div id="resetPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="card max-w-md">
+      <h3 class="text-xl font-bold text-center text-green-600 mb-4">Create New Password</h3>
+      
+      <div id="resetPasswordMessage" class="mb-4"></div>
+      
+      <label class="block text-gray-700 mb-1">New Password</label>
+      <input type="password" id="newPassword" placeholder="Enter new password" class="w-full border rounded-lg p-2 mb-3">
+      
+      <label class="block text-gray-700 mb-1">Confirm New Password</label>
+      <input type="password" id="confirmNewPassword" placeholder="Confirm new password" class="w-full border rounded-lg p-2 mb-4">
+      
+      <div class="flex gap-2">
+        <button class="gradient-btn flex-1" id="confirmResetBtn">Reset Password</button>
+        <button class="secondary-btn flex-1" id="cancelResetBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const API_BASE = "https://attendance-backend-lumo.onrender.com";
+
+  // DOM Elements
+  const roleSelect = document.getElementById('role');
+  const loginFields = document.getElementById('loginFields');
+  const signInBtn = document.getElementById('signInBtn');
+  const signupSection = document.getElementById('signupSection');
+  const signupBtn = document.getElementById('signupBtn');
+  const signupModal = document.getElementById('signupModal');
+  const confirmSignupBtn = document.getElementById('confirmSignupBtn');
+  const cancelSignupBtn = document.getElementById('cancelSignupBtn');
+  const messageDiv = document.getElementById('message');
+  const signupMessageDiv = document.getElementById('signupMessage');
+  
+  // Forgot Password Elements
+  const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+  const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+  const otpModal = document.getElementById('otpModal');
+  const resetPasswordModal = document.getElementById('resetPasswordModal');
+  const sendOtpBtn = document.getElementById('sendOtpBtn');
+  const cancelForgotPasswordBtn = document.getElementById('cancelForgotPasswordBtn');
+  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+  const cancelOtpBtn = document.getElementById('cancelOtpBtn');
+  const confirmResetBtn = document.getElementById('confirmResetBtn');
+  const cancelResetBtn = document.getElementById('cancelResetBtn');
+  const resendOtpLink = document.getElementById('resendOtpLink');
+  const forgotPasswordMessageDiv = document.getElementById('forgotPasswordMessage');
+  const otpMessageDiv = document.getElementById('otpMessage');
+  const resetPasswordMessageDiv = document.getElementById('resetPasswordMessage');
+
+  // Current role and login attempt tracking
+  let currentRole = '';
+  let loginAttempts = {};
+  let resetUserData = {};
+  let otpTimer;
+  let timeLeft = 60;
+
+  // Show message function
+  function showMessage(message, type = 'error') {
+    messageDiv.innerHTML = `<div class="${type === 'error' ? 'error-message' : 'success-message'}">${message}</div>`;
+  }
+
+  // Show signup message function
+  function showSignupMessage(message, type = 'error') {
+    signupMessageDiv.innerHTML = `<div class="${type === 'error' ? 'error-message' : 'success-message'}">${message}</div>`;
+  }
+
+  // Show forgot password message
+  function showForgotPasswordMessage(message, type = 'error') {
+    forgotPasswordMessageDiv.innerHTML = `<div class="${type === 'error' ? 'error-message' : 'success-message'}">${message}</div>`;
+  }
+
+  // Show OTP message
+  function showOtpMessage(message, type = 'error') {
+    otpMessageDiv.innerHTML = `<div class="${type === 'error' ? 'error-message' : 'success-message'}">${message}</div>`;
+  }
+
+  // Show reset password message
+  function showResetPasswordMessage(message, type = 'error') {
+    resetPasswordMessageDiv.innerHTML = `<div class="${type === 'error' ? 'error-message' : 'success-message'}">${message}</div>`;
+  }
+
+  // Clear messages
+  function clearMessages() {
+    messageDiv.innerHTML = '';
+    signupMessageDiv.innerHTML = '';
+    forgotPasswordMessageDiv.innerHTML = '';
+    otpMessageDiv.innerHTML = '';
+    resetPasswordMessageDiv.innerHTML = '';
+  }
+
+  // Start OTP timer
+  function startOtpTimer() {
+    timeLeft = 60;
+    updateTimerDisplay();
+    clearInterval(otpTimer);
+    
+    otpTimer = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      
+      if (timeLeft <= 0) {
+        clearInterval(otpTimer);
+        resendOtpLink.classList.remove('disabled');
+      }
+    }, 1000);
+  }
+
+  // Update timer display
+  function updateTimerDisplay() {
+    const timerElement = document.getElementById('otpTimer');
+    const seconds = timeLeft % 60;
+    timerElement.textContent = `00:${seconds < 10 ? '0' : ''}${seconds}`;
+  }
+
+  // Clear OTP inputs
+  function clearOtpInputs() {
+    for (let i = 1; i <= 6; i++) {
+      document.getElementById(`otp${i}`).value = '';
+    }
+  }
+
+  // Setup OTP input navigation
+  function setupOtpInputs() {
+    const otpInputs = document.querySelectorAll('.otp-input');
+    
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        if (e.target.value.length === 1) {
+          if (index < 5) {
+            otpInputs[index + 1].focus();
+          }
+        }
+      });
+      
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && e.target.value === '') {
+          if (index > 0) {
+            otpInputs[index - 1].focus();
+          }
+        }
+      });
+    });
+  }
+
+  // Get OTP value from inputs
+  function getOtpValue() {
+    let otp = '';
+    for (let i = 1; i <= 6; i++) {
+      otp += document.getElementById(`otp${i}`).value;
+    }
+    return otp;
+  }
+
+  // Check if user exists (for first-time login)
+  async function checkUserExists(role, idcard_no) {
+    try {
+      const endpoint = role === 'student' ? '/api/check-student' : '/api/check-teacher';
+      const res = await fetch(API_BASE + endpoint, {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idcard_no })
+      });
+      
+      const data = await res.json();
+      return data.exists; // Returns true if user exists (has account), false if not
+    } catch (error) {
+      console.error('Error checking user:', error);
+      return false;
+    }
+  }
+
+  // Role selection handler
+  roleSelect.addEventListener('change', function () {
+    currentRole = this.value;
+    clearMessages();
+    
+    if (currentRole) {
+      loginFields.classList.remove('hidden');
+      signInBtn.textContent = `Sign In as ${this.options[this.selectedIndex].text}`;
+      
+      // Show signup section only for students and teachers (not admin)
+      if (currentRole === 'student' || currentRole === 'teacher') {
+        signupSection.classList.remove('hidden');
+      } else {
+        signupSection.classList.add('hidden');
+      }
+      
+      // Clear form fields
+      document.getElementById('idcard_no').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+    } else {
+      loginFields.classList.add('hidden');
+      signupSection.classList.add('hidden');
+    }
+  });
+
+  // Sign In button handler
+  signInBtn.addEventListener("click", async function() {
+    const role = currentRole;
+    const idcard_no = document.getElementById('idcard_no').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!role || !idcard_no || !email || !password) {
+      showMessage("Please fill all fields");
+      return;
+    }
+
+    let endpoint = "";
+    let redirectPage = "";
+
+    if (role === "student") {
+      endpoint = "/api/login/student";
+      redirectPage = "student-dashboard.html";
+    } else if (role === "teacher") {
+      endpoint = "/api/login/teacher";
+      redirectPage = "teacher-dashboard.html";
+    } else if (role === "admin") {
+      endpoint = "/api/admin/login";
+      redirectPage = "admin-dashboard.html";
+    }
+
+    try {
+      console.log("Attempting login to:", API_BASE + endpoint);
+      
+      const res = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idcard_no, email, password })
+      });
+
+      console.log("Response status:", res.status);
+      
+      const data = await res.json();
+      console.log("Response data:", data);
+
+      if (res.ok) {
+        showMessage("Login successful! Redirecting...", "success");
+        localStorage.setItem("token", data.token);
+        
+        // Store user info based on role
+        if (role === 'student' && data.student) {
+          localStorage.setItem("studentInfo", JSON.stringify(data.student));
+        } else if (role === 'teacher' && data.teacher) {
+          localStorage.setItem("teacherInfo", JSON.stringify(data.teacher));
+        } else if (role === 'admin' && data.admin) {
+          localStorage.setItem("adminInfo", JSON.stringify(data.admin));
+        }
+        
+        setTimeout(() => {
+          window.location.href = redirectPage;
+        }, 1000);
+      } else {
+        // Check if this is first-time login attempt
+        const attemptKey = `${role}-${idcard_no}`;
+        
+        if (!loginAttempts[attemptKey]) {
+          // First attempt - check if user exists
+          const userExists = await checkUserExists(role, idcard_no);
+          
+          if (!userExists) {
+            showMessage("You don't have an account. Please sign up first.");
+          } else {
+            showMessage(data.error || "Invalid credentials. Please try again.");
+          }
+          loginAttempts[attemptKey] = true;
+        } else {
+          showMessage(data.error || "Invalid credentials. Please try again.");
+        }
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      showMessage("Server error. Please check console for details.");
+    }
+  });
+
+  // Sign Up button handler
+  signupBtn.addEventListener('click', function() {
+    const idcard_no = document.getElementById('idcard_no').value.trim();
+    
+    if (!idcard_no) {
+      showMessage("Please enter your ID number first");
+      return;
+    }
+    
+    // Pre-fill the ID card number in signup form
+    document.getElementById('signupIdcard').value = idcard_no;
+    document.getElementById('signupEmail').value = '';
+    document.getElementById('signupPassword').value = '';
+    document.getElementById('signupConfirmPassword').value = '';
+    
+    clearMessages();
+    showSignupMessage(`Sign up as ${currentRole} with ID: ${idcard_no}`, 'success');
+    signupModal.classList.remove('hidden');
+  });
+
+  // Cancel Signup
+  cancelSignupBtn.addEventListener('click', function() {
+    signupModal.classList.add('hidden');
+    clearMessages();
+  });
+
+  // Confirm Signup
+  confirmSignupBtn.addEventListener('click', async function() {
+    const role = currentRole;
+    const idcard_no = document.getElementById('signupIdcard').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+    if (!idcard_no || !email || !password || !confirmPassword) {
+      showSignupMessage("Please fill all fields");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      showSignupMessage("Passwords do not match");
+      return;
+    }
+
+    if (password.length < 6) {
+      showSignupMessage("Password must be at least 6 characters long");
+      return;
+    }
+
+    try {
+      const endpoint = role === 'student' ? '/api/signup/student' : '/api/signup/teacher';
+      
+      console.log("Attempting signup to:", API_BASE + endpoint);
+      
+      const res = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idcard_no, email, password })
+      });
+
+      const data = await res.json();
+      console.log("Signup response:", data);
+
+      if (res.ok) {
+        showSignupMessage("Account created successfully! You can now login.", "success");
+        
+        setTimeout(() => {
+          signupModal.classList.add('hidden');
+          // Pre-fill the login form with the signed up credentials
+          document.getElementById('email').value = email;
+          document.getElementById('password').value = password;
+          showMessage("Account created! You can now sign in.", "success");
+        }, 2000);
+      } else {
+        showSignupMessage(data.error || "Signup failed. Please try again.");
+      }
+    } catch (err) {
+      console.error("Signup error:", err);
+      showSignupMessage("Server error. Please try again later.");
+    }
+  });
+
+  // Forgot Password Link Handler
+  forgotPasswordLink.addEventListener('click', function() {
+    clearMessages();
+    
+    // Pre-fill with current role and ID if available
+    if (currentRole && currentRole !== 'admin') {
+      document.getElementById('forgotPasswordRole').value = currentRole;
+    }
+    
+    const currentId = document.getElementById('idcard_no').value.trim();
+    if (currentId) {
+      document.getElementById('forgotPasswordId').value = currentId;
+    }
+    
+    const currentEmail = document.getElementById('email').value.trim();
+    if (currentEmail) {
+      document.getElementById('forgotPasswordEmail').value = currentEmail;
+    }
+    
+    forgotPasswordModal.classList.remove('hidden');
+  });
+
+  // Send OTP Handler - UPDATED FOR EMAIL
+  sendOtpBtn.addEventListener('click', async function() {
+    const role = document.getElementById('forgotPasswordRole').value;
+    const idcard_no = document.getElementById('forgotPasswordId').value.trim();
+    const email = document.getElementById('forgotPasswordEmail').value.trim();
+
+    if (!role || !idcard_no || !email) {
+      showForgotPasswordMessage("Please fill all fields");
+      return;
+    }
+
+    try {
+      showForgotPasswordMessage("Sending OTP to your email...", "success");
+      
+      const res = await fetch(API_BASE + '/api/request-password-reset', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, idcard_no, email })
+      });
+
+      const data = await res.json();
+      console.log("OTP request response:", data);
+
+      if (res.ok) {
+        // Store user data for password reset
+        resetUserData = { role, idcard_no, email };
+        
+        showForgotPasswordMessage("OTP sent to your email! Check your inbox.", "success");
+        
+        setTimeout(() => {
+          forgotPasswordModal.classList.add('hidden');
+          otpModal.classList.remove('hidden');
+          clearOtpInputs();
+          setupOtpInputs();
+          startOtpTimer();
+          resendOtpLink.classList.add('disabled');
+          document.getElementById('otp1').focus();
+        }, 1500);
+      } else {
+        showForgotPasswordMessage(data.error || "Failed to send OTP. Please try again.");
+      }
+    } catch (error) {
+      console.error('Error in OTP request:', error);
+      showForgotPasswordMessage("Server error. Please try again later.");
+    }
+  });
+
+  // Resend OTP Handler - UPDATED FOR EMAIL
+  resendOtpLink.addEventListener('click', async function() {
+    if (resendOtpLink.classList.contains('disabled')) return;
+    
+    try {
+      showOtpMessage("Sending new OTP...", "success");
+      
+      const res = await fetch(API_BASE + '/api/request-password-reset', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          role: resetUserData.role, 
+          idcard_no: resetUserData.idcard_no, 
+          email: resetUserData.email 
+        })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        showOtpMessage("New OTP sent to your email!", "success");
+        startOtpTimer();
+        resendOtpLink.classList.add('disabled');
+        clearOtpInputs();
+        document.getElementById('otp1').focus();
+      } else {
+        showOtpMessage(data.error || "Failed to resend OTP.");
+      }
+    } catch (error) {
+      console.error('Resend OTP error:', error);
+      showOtpMessage("Server error while resending OTP.");
+    }
+  });
+
+  // Verify OTP Handler - UPDATED FOR BACKEND VERIFICATION
+  verifyOtpBtn.addEventListener('click', async function() {
+    const enteredOtp = getOtpValue();
+    
+    if (enteredOtp.length !== 6) {
+      showOtpMessage("Please enter complete 6-digit OTP");
+      return;
+    }
+
+    try {
+      showOtpMessage("Verifying OTP...", "success");
+      
+      const res = await fetch(API_BASE + '/api/verify-otp', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // body: JSON.stringify({ 
+        //   email: resetUserData.email, 
+        //   otp: enteredOtp 
+        // })
+        body: JSON.stringify({ 
+           email: resetUserData.email, 
+           otp: enteredOtp,
+           role: resetUserData.role,
+           idcard_no: resetUserData.idcard_no
+         })
+      });
+
+      const data = await res.json();
+      console.log("OTP verification response:", data);
+
+      if (res.ok) {
+        showOtpMessage("OTP verified successfully!", "success");
+        
+        setTimeout(() => {
+          otpModal.classList.add('hidden');
+          resetPasswordModal.classList.remove('hidden');
+          document.getElementById('newPassword').value = '';
+          document.getElementById('confirmNewPassword').value = '';
+          clearInterval(otpTimer);
+        }, 1000);
+      } else {
+        showOtpMessage(data.error || "Invalid OTP. Please try again.");
+      }
+    } catch (error) {
+      console.error('OTP verification error:', error);
+      showOtpMessage("Server error during OTP verification.");
+    }
+  });
+
+  // Cancel Forgot Password
+  cancelForgotPasswordBtn.addEventListener('click', function() {
+    forgotPasswordModal.classList.add('hidden');
+    clearMessages();
+  });
+
+  // Cancel OTP
+  cancelOtpBtn.addEventListener('click', function() {
+    otpModal.classList.add('hidden');
+    clearInterval(otpTimer);
+    clearMessages();
+  });
+
+  // Confirm Password Reset - UPDATED FOR NEW ENDPOINT
+  confirmResetBtn.addEventListener('click', async function() {
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+    if (!newPassword || !confirmNewPassword) {
+      showResetPasswordMessage("Please fill all fields");
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      showResetPasswordMessage("Passwords do not match");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      showResetPasswordMessage("Password must be at least 6 characters long");
+      return;
+    }
+
+    try {
+      showResetPasswordMessage("Resetting password...", "success");
+      
+      const res = await fetch(API_BASE + '/api/reset-password', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // body: JSON.stringify({ 
+        //   email: resetUserData.email,
+        //   new_password: newPassword
+        // })
+           body: JSON.stringify({ 
+            email: resetUserData.email,
+            new_password: newPassword,
+            role: resetUserData.role,
+           idcard_no: resetUserData.idcard_no
+          })
+        });//------------???????---------------------------------------
+
+      const data = await res.json();
+      console.log("Password reset response:", data);
+
+      if (res.ok) {
+        showResetPasswordMessage("Password reset successfully! You can now login with your new password.", "success");
+        
+        setTimeout(() => {
+          resetPasswordModal.classList.add('hidden');
+          // Pre-fill the login form
+          document.getElementById('idcard_no').value = resetUserData.idcard_no;
+          document.getElementById('email').value = resetUserData.email;
+          document.getElementById('password').value = newPassword;
+          showMessage("Password reset successful! You can now sign in.", "success");
+          
+          // Clear reset data
+          resetUserData = {};
+        }, 2000);
+      } else {
+        showResetPasswordMessage(data.error || "Password reset failed. Please try again.");
+      }
+    } catch (err) {
+      console.error("Password reset error:", err);
+      showResetPasswordMessage("Server error. Please check if backend is running.");
+    }
+  });
+
+  // Cancel Reset Password
+  cancelResetBtn.addEventListener('click', function() {
+    resetPasswordModal.classList.add('hidden');
+    resetUserData = {};
+    clearMessages();
+  });
+
+  // Close modals when clicking outside
+  [signupModal, forgotPasswordModal, otpModal, resetPasswordModal].forEach(modal => {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        clearMessages();
+        if (modal === otpModal) {
+          clearInterval(otpTimer);
+        }
+      }
+    });
+  });
+
+  // Enter key support for login form
+  document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      if (signupModal.classList.contains('hidden') && 
+          forgotPasswordModal.classList.contains('hidden') && 
+          otpModal.classList.contains('hidden') &&
+          resetPasswordModal.classList.contains('hidden')) {
+        signInBtn.click();
+      } else if (!signupModal.classList.contains('hidden')) {
+        confirmSignupBtn.click();
+      } else if (!forgotPasswordModal.classList.contains('hidden')) {
+        sendOtpBtn.click();
+      } else if (!otpModal.classList.contains('hidden')) {
+        verifyOtpBtn.click();
+      } else if (!resetPasswordModal.classList.contains('hidden')) {
+        confirmResetBtn.click();
+      }
+    }
+  });
+
+  // Clear login attempts when page loads
+  window.addEventListener('load', function() {
+    loginAttempts = {};
+    resetUserData = {};
+    clearMessages();
+    setupOtpInputs();
+  });
+  </script>
+</body>
+</html>
+
+

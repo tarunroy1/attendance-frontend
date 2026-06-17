@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="logo.webp">
+  <title>Teacher Dachboard </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+  background: linear-gradient(
+    135deg,
+    #fff7ed 0%,
+    #fed7aa 50%,
+    #fdba74 100%
+  );
+ font-family: 'Inter', system-ui, sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 1.5rem; box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1); }
+    .stat-card { background: white; border-radius: 1rem; padding: 1.25rem; transition: all 0.3s ease; border: 1px solid rgba(0, 0, 0, 0.05); }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+    .btn-primary { background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 100%); color: white; padding: 0.6rem 1.2rem; border-radius: 0.75rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.3s ease; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(255, 107, 53, 0.4); }
+    .btn-secondary { background: #f3f4f6; color: #374151; padding: 0.6rem 1.2rem; border-radius: 0.75rem; font-weight: 500; border: 1px solid #e5e7eb; cursor: pointer; transition: all 0.3s ease; }
+    .btn-secondary:hover { background: #e5e7eb; transform: translateY(-1px); }
+    .btn-view { background: #10b981; color: white; padding: 0.4rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.3s ease; margin-left: 0.5rem; }
+    .btn-view:hover { background: #059669; transform: translateY(-1px); }
+    .btn-email { background: #ea4335; color: white; padding: 0.4rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.3s ease; }
+    .btn-email:hover { background: #c5221f; transform: translateY(-1px); }
+    .badge-pending { background: #fef3c7; color: #92400e; padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .badge-done { background: #d1fae5; color: #065f46; padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .badge-edit { background: #fed7aa; color: #9a3412; padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-container { background: white; border-radius: 1.5rem; max-width: 800px; width: 90%; max-height: 85vh; overflow: auto; padding: 1.5rem; }
+    .attendance-card { background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem; }
+    .stat-present { background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .stat-absent { background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .stat-late { background: #fed7aa; color: #9a3412; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .stat-not-marked { background: #e5e7eb; color: #4b5563; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .status-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; }
+    .status-present { background: #d1fae5; color: #065f46; }
+    .status-absent { background: #fee2e2; color: #991b1b; }
+    .status-late { background: #fed7aa; color: #9a3412; }
+    .status-not-marked { background: #f3f4f6; color: #6b7280; }
+    .status-edited { background: #fef3c7; color: #92400e; font-size: 0.6rem; margin-left: 0.3rem; padding: 0.1rem 0.3rem; border-radius: 1rem; }
+    .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #f3f4f6; border-top: 2px solid #ff6b35; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .tab-active { background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 100%); color: white !important; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 0.8rem 0.5rem; background: #f9fafb; font-weight: 600; color: #374151; border-bottom: 2px solid #e5e7eb; position: sticky; top: 0; }
+    td { padding: 0.7rem 0.5rem; border-bottom: 1px solid #f3f4f6; }
+    .hidden { display: none; }
+    .action-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .student-list-container { max-height: 400px; overflow-y: auto; }
+    .student-row-present { background-color: #f0fdf4; }
+    .student-row-absent { background-color: #fef2f2; }
+    .student-row-late { background-color: #fff7ed; }
+    .student-row-not-marked { background-color: #f9fafb; }
+    .edit-banner { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem; }
+    .alert-card { border-left: 4px solid; padding: 1rem; margin-bottom: 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease; }
+    .alert-critical { border-left-color: #dc2626; background: #fef2f2; }
+    .alert-warning { border-left-color: #f59e0b; background: #fffbeb; }
+    .alert-card:hover { transform: translateX(3px); }
+    .text-orange { color: #ff6b35; }
+    .bg-orange-light { background: #fff5f0; }
+    .border-orange { border-color: #ff9a56; }
+    .hover\:bg-orange-dark:hover { background: #e85d2c; }
+    
+    .btn-logout {
+    background: #dc2626;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.75rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-logout:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.4);
+}
+  </style>
+</head>
+<body class="min-h-screen p-6">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="glass-card p-6 mb-6">
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h1 class="text-3xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent">
+            <i class="fas fa-chalkboard-user mr-3 text-orange-500"></i>Teacher Dashboard
+          </h1>
+          <div class="mt-3 flex flex-wrap gap-3">
+            <div class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-user text-orange-500"></i><span id="teacherName" class="font-semibold">Loading...</span></div>
+            <div class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-id-card text-orange-500"></i><span id="teacherIdCard">Loading...</span></div>
+            <div class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-envelope text-orange-500"></i><span id="teacherEmail">Loading...</span></div>
+            <div class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-building text-orange-500"></i><span id="teacherDept">Loading...</span></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-sm text-gray-500" id="currentDate"></div>
+            <div class="text-xs text-gray-400 mt-1"><i class="far fa-clock"></i> <span id="currentTime"></span></div>
+          </div>
+          <button id="logoutBtn" class="btn-logout text-sm"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="glass-card p-1 mb-6">
+      <div class="flex gap-2">
+        <button id="tabDashboard" class="tab-active px-6 py-3 rounded-xl text-sm font-medium transition-all">📊 Dashboard</button>
+        <button id="tabReports" class="px-6 py-3 rounded-xl text-sm font-medium text-gray-600 transition-all hover:bg-gray-100">📈 Reports & Analytics</button>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection">
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-6">
+        <div class="stat-card"><div class="text-orange-500 text-2xl mb-2"><i class="fas fa-chalkboard"></i></div><p class="text-gray-500 text-xs uppercase tracking-wide">Total Classes</p><p id="totalClasses" class="text-3xl font-bold text-gray-800">0</p></div>
+        <div class="stat-card"><div class="text-green-500 text-2xl mb-2"><i class="fas fa-calendar-check"></i></div><p class="text-gray-500 text-xs uppercase tracking-wide">Today's Attendance</p><p id="todayAttendance" class="text-3xl font-bold text-gray-800">0</p></div>
+        <div class="stat-card"><div class="text-blue-500 text-2xl mb-2"><i class="fas fa-users"></i></div><p class="text-gray-500 text-xs uppercase tracking-wide">Total Students</p><p id="totalStudents" class="text-3xl font-bold text-gray-800">0</p></div>
+        <div class="stat-card"><div class="text-orange-500 text-2xl mb-2"><i class="fas fa-book"></i></div><p class="text-gray-500 text-xs uppercase tracking-wide">Subjects</p><p id="totalSubjects" class="text-3xl font-bold text-gray-800">0</p></div>
+      </div>
+
+      <!-- Classes Table -->
+      <div class="glass-card p-6">
+        <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+          <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-list mr-2 text-orange-500"></i>Your Classes</h2>
+          <button id="refreshClasses" class="btn-secondary text-sm"><i class="fas fa-sync-alt mr-2"></i>Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr><th>Department</th><th>Semester</th><th>Subject</th><th>Schedule</th><th>Status</th><th>Today's Attendance</th><th>Actions</th></tr></thead>
+            <tbody id="classesTableBody"><tr><td colspan="7" class="text-center py-8 text-gray-400"><div class="loading-spinner mx-auto"></div><p class="mt-2">Loading classes...</p></td></tr></tbody>
+            </table>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="glass-card p-6 mt-6">
+        <h3 class="font-bold text-gray-800 mb-4"><i class="far fa-clock mr-2 text-orange-500"></i>Recent Activity</h3>
+        <div id="recentActivityList" class="space-y-2 text-sm max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div id="reportsSection" class="hidden">
+      <div class="glass-card p-6 mb-6">
+        <div class="flex justify-between items-center"><h2 class="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent"><i class="fas fa-chart-line mr-2"></i>Attendance Reports</h2><button id="exportReport" class="btn-primary text-sm"><i class="fas fa-download mr-2"></i>Export CSV</button></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="glass-card p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div><label class="text-xs text-gray-500 font-semibold uppercase">Department</label><select id="filterDept" class="w-full mt-1"><option value="all">All Departments</option></select></div>
+          <div><label class="text-xs text-gray-500 font-semibold uppercase">Semester</label><select id="filterSem" class="w-full mt-1"><option value="all">All Semesters</option></select></div>
+          <div><label class="text-xs text-gray-500 font-semibold uppercase">Subject</label><select id="filterSubj" class="w-full mt-1"><option value="all">All Subjects</option></select></div>
+          <div><label class="text-xs text-gray-500 font-semibold uppercase">Academic Year</label><select id="acadYear" class="w-full mt-1"><option>2024-25</option><option>2023-24</option></select></div>
+        </div>
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button data-days="7" class="rangeBtn btn-primary text-sm">1 Week</button>
+          <button data-days="30" class="rangeBtn btn-secondary text-sm">1 Month</button>
+          <button data-days="semester" class="rangeBtn btn-secondary text-sm">Full Semester</button>
+          <button data-days="custom" class="rangeBtn btn-secondary text-sm">Custom Range</button>
+        </div>
+        <div id="customRangeDiv" class="hidden mt-5 grid md:grid-cols-2 gap-4">
+          <input type="date" id="customStart" class="w-full"><input type="date" id="customEnd" class="w-full">
+        </div>
+        <div class="flex justify-end mt-6"><button id="genReportBtn" class="btn-primary">Generate Report</button></div>
+      </div>
+
+      <!-- Report Results -->
+      <div id="reportSummary" class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-6 hidden">
+        <div class="stat-card text-center"><div class="text-3xl font-bold text-orange-600" id="sumOverall">0%</div><div class="text-xs text-gray-500 mt-1">Overall Attendance</div></div>
+        <div class="stat-card text-center"><div class="text-3xl font-bold text-green-600" id="sumStudents">0</div><div class="text-xs text-gray-500 mt-1">Total Students</div></div>
+        <div class="stat-card text-center"><div class="text-3xl font-bold text-blue-600" id="sumAvg">0</div><div class="text-xs text-gray-500 mt-1">Avg Present/Day</div></div>
+        <div class="stat-card text-center"><div class="text-3xl font-bold text-red-600" id="sumCritical">0</div><div class="text-xs text-gray-500 mt-1">Critical (&lt;75%)</div></div>
+      </div>
+
+      <div id="alertsBox" class="glass-card p-5 mb-6 hidden">
+        <h4 class="font-bold mb-4"><i class="fas fa-bell text-red-500 mr-2"></i>Alert Notifications</h4>
+        <div id="alertsList"></div>
+      </div>
+      
+      <div id="studentsTableDiv" class="glass-card p-6 hidden overflow-auto">
+        <h3 class="font-bold mb-4">Student-wise Breakdown</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr>
+                <th>ID Card</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Semester</th>
+                <th>Subject</th>
+                <th>Total</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Late</th>
+                <th>%</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div id="reportEmptyMsg" class="glass-card p-12 text-center text-gray-400 hidden"><i class="fas fa-inbox text-4xl mb-3"></i><p>No data for selected filters</p></div>
+      <div id="reportLoading" class="glass-card p-12 text-center hidden"><div class="loading-spinner mx-auto"></div><p class="mt-3">Generating report...</p></div>
+    </div>
+  </div>
+
+  <!-- Attendance Modal for Marking -->
+  <div id="attendanceModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b">
+        <h3 class="text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent"><i class="fas fa-pen-alt mr-2"></i>Mark Attendance</h3>
+        <button id="closeModalX" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+      </div>
+      <div id="modalClassInfo" class="bg-gradient-to-r from-orange-50 to-orange-50 p-3 rounded-lg mb-4 text-sm"></div>
+      <div class="overflow-x-auto max-h-96">
+        <table class="w-full">
+          <thead>
+            <tr><th>ID Card</th><th>Student Name</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody id="modalStudentsList"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-3 mt-5">
+        <button id="modalCancelBtn" class="btn-secondary">Cancel</button>
+        <button id="modalSubmitBtn" class="btn-primary">Submit Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Attendance Modal with Student List -->
+  <div id="viewAttendanceModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b">
+        <h3 class="text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent"><i class="fas fa-calendar-day mr-2"></i>Today's Attendance Details</h3>
+        <button id="closeViewModalX" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+      </div>
+      <div id="viewAttendanceContent"></div>
+      <div class="flex justify-end gap-3 mt-5">
+        <button id="closeViewModalBtn" class="btn-secondary">Close</button>
+        <button id="editAttendanceFromViewBtn" class="btn-primary hidden">Edit Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // const API_BASE = 'http://localhost:5000/api/teacher';
+    const API_BASE = 'https://attendance-backend-lumo.onrender.com/api/teacher';
+    let currentClasses = [];
+    let attendanceDoneMap = new Map();
+    let editInfoMap = new Map();
+    let activeAssignId = null;
+    let currentEditMode = false;
+    let currentReportData = null;
+    let currentRange = "7";
+    let currentViewAssignmentId = null;
+
+    function todayStr() { return new Date().toISOString().slice(0,10); }
+    
+    function updateDateTime() {
+      let d = new Date();
+      document.getElementById("currentDate").innerText = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+      document.getElementById("currentTime").innerText = d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+    }
+    
+    function showNotification(message, type = "info") {
+      const colors = { success: "bg-gradient-to-r from-green-500 to-emerald-600", error: "bg-gradient-to-r from-red-500 to-rose-600", info: "bg-gradient-to-r from-orange-500 to-orange-600" };
+      const notification = document.createElement("div");
+      notification.className = `fixed top-24 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white ${colors[type]} animate-bounce`;
+      notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} mr-2"></i>${message}`;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+    
+    function handleLogout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("teacherToken");
+      window.location.href = "login.html";
+    }
+    
+    function checkAuth() {
+      const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+      if (!token) { handleLogout(); return false; }
+      return true;
+    }
+    
+    function escapeHtml(str) { 
+      if(!str) return ''; 
+      return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); 
+    }
+    
+    // Email function for attendance alerts
+    function sendAttendanceEmail(studentEmail, studentName, attendancePercentage, department, semester, subject) {
+      const teacherEmail = document.getElementById("teacherEmail").innerText;
+      const teacherName = document.getElementById("teacherName").innerText;
+      
+      if (!studentEmail || studentEmail === 'N/A' || studentEmail === 'null' || studentEmail.trim() === '') {
+        showNotification(`Email address not available for ${studentName}`, "error");
+        return false;
+      }
+      
+      let statusText = attendancePercentage < 70 ? "CRITICAL" : "WARNING";
+      let urgencyLevel = attendancePercentage < 70 ? "very low (below 70%)" : "low (below 75%)";
+      
+      const subjectLine = encodeURIComponent(`⚠️ Attendance Alert: Your attendance is ${statusText} - ${subject || 'Class'}`);
+      
+      const body = encodeURIComponent(
+        `Dear ${studentName},\n\n` +
+        `This is an automated attendance alert from the Smart Attendance System.\n\n` +
+        `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+        `⚠️ ATTENDANCE STATUS: ${statusText}\n` +
+        `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+        `📊 Your Attendance Details:\n` +
+        `• Current Attendance: ${attendancePercentage}%\n` +
+        `• Department: ${department || 'N/A'}\n` +
+        `• Semester: ${semester || 'N/A'}\n` +
+        `• Subject: ${subject || 'All Subjects'}\n\n` +
+        `❗ Your attendance is ${urgencyLevel}, which is below the required 75% minimum.\n\n` +
+        `📌 Action Required:\n` +
+        `• Please attend all upcoming classes regularly\n` +
+        `• Submit any pending assignments\n` +
+        `• Contact your class representative for missed notes\n\n` +
+        `📧 This message was sent by:\n` +
+        `Teacher: ${teacherName}\n` +
+        `Email: ${teacherEmail}\n\n` +
+        `Best regards,\n` +
+        `Smart Attendance System\n` +
+        `Department of Academic Affairs`
+      );
+      
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(studentEmail)}&su=${subjectLine}&body=${body}`, '_blank');
+      showNotification(`Opening email to ${studentName}...`, "success");
+      return true;
+    }
+    
+    async function fetchTeacherProfile() {
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        if (!token) return;
+        const res = await fetch(`${API_BASE}/profile`, { headers: { "Authorization": "Bearer " + token } });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("teacherName").innerText = data.name || "Teacher";
+          document.getElementById("teacherIdCard").innerText = data.idcard_no || "N/A";
+          document.getElementById("teacherEmail").innerText = data.email || "N/A";
+          document.getElementById("teacherDept").innerText = data.department || "N/A";
+        }
+      } catch(err) { console.error(err); }
+    }
+    
+    async function loadDashboard() {
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        if (!token) { handleLogout(); return; }
+        await fetchTeacherProfile();
+        const res = await fetch(`${API_BASE}/dashboard`, { headers: { "Authorization": "Bearer " + token } });
+        if (res.status === 401) { handleLogout(); return; }
+        if (!res.ok) throw new Error("Failed to load");
+        const data = await res.json();
+        
+        document.getElementById("totalClasses").innerText = data.stats?.totalClasses || 0;
+        document.getElementById("todayAttendance").innerText = data.stats?.todayAttendance || 0;
+        document.getElementById("totalStudents").innerText = data.stats?.totalStudents || 0;
+        document.getElementById("totalSubjects").innerText = data.stats?.totalSubjects || 0;
+        
+        currentClasses = data.assignments || [];
+        attendanceDoneMap = new Map();
+        editInfoMap = new Map();
+        if (data.attendanceStatus) Object.entries(data.attendanceStatus).forEach(([id, status]) => attendanceDoneMap.set(parseInt(id), status));
+        if (data.editInfo) Object.entries(data.editInfo).forEach(([id, info]) => editInfoMap.set(parseInt(id), info));
+        
+        await renderClassesTable();
+        renderRecentActivity(data.recentActivity || []);
+        populateReportFilters();
+      } catch(err) { showNotification("Failed to load dashboard", "error"); }
+    }
+    
+    async function getTodayAttendance(clsId) {
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/attendance/today/${clsId}`, {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return data;
+        }
+        return null;
+      } catch(err) {
+        return null;
+      }
+    }
+    
+    async function renderClassesTable() {
+      const tbody = document.getElementById("classesTableBody");
+      if (!currentClasses.length) { 
+        tbody.innerHTML = "<tr><td colspan='7' class='text-center py-8 text-gray-400'>No classes assigned</td></tr>"; 
+        return; 
+      }
+      tbody.innerHTML = "";
+      
+      for (const cls of currentClasses) {
+        const isDone = attendanceDoneMap.get(cls.id) === true;
+        const editInfo = editInfoMap.get(cls.id) || { canEdit: false, minutesRemaining: 0 };
+        
+        let statusHtml = '';
+        if (isDone && editInfo.canEdit) statusHtml = `<span class="badge-edit"><i class="fas fa-edit mr-1"></i>Edit (${editInfo.minutesRemaining}min left)</span>`;
+        else if (isDone) statusHtml = '<span class="badge-done"><i class="fas fa-check-circle mr-1"></i>Done</span>';
+        else statusHtml = '<span class="badge-pending"><i class="far fa-clock mr-1"></i>Pending</span>';
+        
+        let attendanceSummary = '<span class="text-gray-400 text-xs">Not marked</span>';
+        const attendanceData = await getTodayAttendance(cls.id);
+        
+        if (attendanceData && attendanceData.attendanceMarked) {
+          attendanceSummary = `
+            <div class="flex gap-2">
+              <span class="stat-present"><i class="fas fa-check-circle"></i> ${attendanceData.present}</span>
+              <span class="stat-absent"><i class="fas fa-times-circle"></i> ${attendanceData.absent}</span>
+              <span class="stat-late"><i class="fas fa-clock"></i> ${attendanceData.late}</span>
+            </div>
+          `;
+        }
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="font-medium">${escapeHtml(cls.department)}</td>
+          <td>${escapeHtml(cls.semester)}</td>
+          <td class="font-semibold">${escapeHtml(cls.subject)}</td>
+          <td class="text-gray-500 text-sm">${cls.time || "Not scheduled"}</td>
+          <td>${statusHtml}</td>
+          <td>${attendanceSummary}</td>
+          <td class="action-buttons">
+            <button class="markBtn ${isDone && !editInfo.canEdit ? 'btn-secondary cursor-not-allowed opacity-50' : 'btn-primary'} text-sm px-3 py-1.5 rounded-lg" 
+                    data-id="${cls.id}" 
+                    data-dept="${escapeHtml(cls.department)}" 
+                    data-sem="${escapeHtml(cls.semester)}" 
+                    data-sub="${escapeHtml(cls.subject)}" 
+                    ${isDone && !editInfo.canEdit ? 'disabled' : ''}>
+              <i class="fas fa-edit mr-1"></i>
+              ${isDone && editInfo.canEdit ? 'Edit' : 'Mark'}
+            </button>
+            <button class="viewBtn btn-view text-sm px-3 py-1.5 rounded-lg" 
+                    data-id="${cls.id}" 
+                    data-dept="${escapeHtml(cls.department)}" 
+                    data-sem="${escapeHtml(cls.semester)}" 
+                    data-sub="${escapeHtml(cls.subject)}">
+              <i class="fas fa-eye mr-1"></i>View
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      }
+      
+      document.querySelectorAll('.markBtn:not([disabled])').forEach(btn => btn.addEventListener('click', handleMarkClick));
+      document.querySelectorAll('.viewBtn').forEach(btn => btn.addEventListener('click', handleViewClick));
+    }
+    
+    async function handleViewClick(e) {
+      const btn = e.currentTarget;
+      const id = btn.getAttribute('data-id');
+      const dept = btn.getAttribute('data-dept');
+      const sem = btn.getAttribute('data-sem');
+      const sub = btn.getAttribute('data-sub');
+      currentViewAssignmentId = id;
+      await showDetailedAttendanceSummary(id, dept, sem, sub);
+    }
+    
+    async function showDetailedAttendanceSummary(assignmentId, dept, sem, sub) {
+      const modal = document.getElementById("viewAttendanceModal");
+      const content = document.getElementById("viewAttendanceContent");
+      const editBtn = document.getElementById("editAttendanceFromViewBtn");
+      
+      modal.classList.remove("hidden");
+      content.innerHTML = '<div class="loading-spinner mx-auto"></div><p class="text-center mt-2">Loading attendance data...</p>';
+      editBtn.classList.add("hidden");
+      
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/attendance/today/detailed/${assignmentId}`, {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        
+        if (!res.ok) throw new Error("Failed to load");
+        
+        const data = await res.json();
+        
+        if (data.canEdit && data.attendanceMarked) {
+          editBtn.classList.remove("hidden");
+          editBtn.onclick = () => {
+            modal.classList.add("hidden");
+            openAttendanceModal(assignmentId, dept, sem, sub);
+          };
+        }
+        
+        if (!data.attendanceMarked) {
+          content.innerHTML = `
+            <div class="text-center p-6">
+              <i class="fas fa-calendar-times text-gray-400 text-5xl mb-3"></i>
+              <p class="text-gray-600 font-medium">No attendance marked for today</p>
+              <p class="text-sm text-gray-400 mt-2">Please mark attendance using the "Mark" button</p>
+            </div>
+          `;
+          return;
+        }
+        
+        let editBanner = '';
+        if (data.canEdit) {
+          editBanner = `
+            <div class="edit-banner">
+              <i class="fas fa-edit text-amber-600 mr-2"></i>
+              <span class="text-sm font-medium text-amber-800">Edit Mode Active - You have ${data.minutesRemaining} minutes left to make changes</span>
+            </div>
+          `;
+        }
+        
+        const presentStudents = data.students.filter(s => s.status === 'present');
+        const absentStudents = data.students.filter(s => s.status === 'absent');
+        const lateStudents = data.students.filter(s => s.status === 'late');
+        const notMarkedStudents = data.students.filter(s => s.status === 'not_marked');
+        
+        content.innerHTML = `
+          <div class="attendance-card">
+            ${editBanner}
+            <div class="mb-4">
+              <h4 class="font-bold text-lg text-gray-800">${escapeHtml(data.department)}</h4>
+              <p class="text-sm text-gray-600">${escapeHtml(data.semester)} | ${escapeHtml(data.subject)}</p>
+              <p class="text-sm text-gray-500 mt-1"><i class="fas fa-chalkboard-user"></i> Teacher: ${escapeHtml(data.teacher)}</p>
+              <p class="text-sm text-gray-500"><i class="far fa-calendar"></i> Date: ${data.date}</p>
+              ${data.isSubmitted ? `<p class="text-xs text-gray-400 mt-1"><i class="far fa-clock"></i> Submitted at: ${new Date(data.submittedAt).toLocaleTimeString()}</p>` : ''}
+            </div>
+            
+            <div class="grid grid-cols-4 gap-3 mb-4">
+              <div class="text-center p-2 bg-green-50 rounded-lg">
+                <div class="text-xl font-bold text-green-600">${data.present}</div>
+                <div class="text-xs text-green-600">Present</div>
+              </div>
+              <div class="text-center p-2 bg-red-50 rounded-lg">
+                <div class="text-xl font-bold text-red-600">${data.absent}</div>
+                <div class="text-xs text-red-600">Absent</div>
+              </div>
+              <div class="text-center p-2 bg-orange-50 rounded-lg">
+                <div class="text-xl font-bold text-orange-600">${data.late}</div>
+                <div class="text-xs text-orange-600">Late</div>
+              </div>
+              <div class="text-center p-2 bg-gray-50 rounded-lg">
+                <div class="text-xl font-bold text-gray-600">${data.notMarked}</div>
+                <div class="text-xs text-gray-600">Not Marked</div>
+              </div>
+            </div>
+            
+            <div class="border-t pt-3">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-sm font-semibold text-gray-700">Student List</span>
+                <span class="text-xs text-gray-500">Total: ${data.totalStudents} students</span>
+              </div>
+              
+              <div class="student-list-container">
+                <table class="w-full text-sm">
+                  <thead class="sticky top-0 bg-gray-50">
+                    <tr>
+                      <th class="text-left py-2 px-2">ID Card</th>
+                      <th class="text-left py-2 px-2">Student Name</th>
+                      <th class="text-left py-2 px-2">Email</th>
+                      <th class="text-left py-2 px-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${presentStudents.map(s => `
+                      <tr class="student-row-present">
+                        <td class="py-2 px-2 font-mono">${escapeHtml(s.roll_no)}</td>
+                        <td class="py-2 px-2 font-medium">${escapeHtml(s.name)}</td>
+                        <td class="py-2 px-2 text-gray-500">${escapeHtml(s.email || '-')}</td>
+                        <td class="py-2 px-2"><span class="status-badge status-present"><i class="fas fa-check-circle mr-1"></i>Present</span></td>
+                       </tr>
+                    `).join('')}
+                    ${lateStudents.map(s => `
+                      <tr class="student-row-late">
+                        <td class="py-2 px-2 font-mono">${escapeHtml(s.roll_no)}</td>
+                        <td class="py-2 px-2 font-medium">${escapeHtml(s.name)}</td>
+                        <td class="py-2 px-2 text-gray-500">${escapeHtml(s.email || '-')}</td>
+                        <td class="py-2 px-2"><span class="status-badge status-late"><i class="fas fa-clock mr-1"></i>Late</span></td>
+                       </tr>
+                    `).join('')}
+                    ${absentStudents.map(s => `
+                      <tr class="student-row-absent">
+                        <td class="py-2 px-2 font-mono">${escapeHtml(s.roll_no)}</td>
+                        <td class="py-2 px-2 font-medium">${escapeHtml(s.name)}</td>
+                        <td class="py-2 px-2 text-gray-500">${escapeHtml(s.email || '-')}</td>
+                        <td class="py-2 px-2"><span class="status-badge status-absent"><i class="fas fa-times-circle mr-1"></i>Absent</span></td>
+                       </tr>
+                    `).join('')}
+                    ${notMarkedStudents.map(s => `
+                      <tr class="student-row-not-marked">
+                        <td class="py-2 px-2 font-mono">${escapeHtml(s.roll_no)}</td>
+                        <td class="py-2 px-2 font-medium">${escapeHtml(s.name)}</td>
+                        <td class="py-2 px-2 text-gray-500">${escapeHtml(s.email || '-')}</td>
+                        <td class="py-2 px-2"><span class="status-badge status-not-marked"><i class="fas fa-question-circle mr-1"></i>Not Marked</span></td>
+                       </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch(err) {
+        content.innerHTML = `
+          <div class="text-center p-6">
+            <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-3"></i>
+            <p class="text-gray-600 font-medium">Error loading attendance data</p>
+            <p class="text-sm text-gray-400 mt-2">${err.message}</p>
+          </div>
+        `;
+      }
+    }
+    
+    async function handleMarkClick(e) {
+      const btn = e.currentTarget;
+      const id = btn.getAttribute('data-id');
+      const dept = btn.getAttribute('data-dept');
+      const sem = btn.getAttribute('data-sem');
+      const sub = btn.getAttribute('data-sub');
+      await openAttendanceModal(id, dept, sem, sub);
+    }
+    
+    async function openAttendanceModal(assignId, dept, sem, subj) {
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        if (!token) { handleLogout(); return; }
+        
+        const editCheckRes = await fetch(`${API_BASE}/attendance/can-edit/${assignId}`, { headers: { "Authorization": "Bearer " + token } });
+        const editCheck = await editCheckRes.json();
+        
+        if (editCheck.submitted && !editCheck.canEdit) { 
+          showNotification(`Edit window expired! Only 10 minutes allowed after submission.`, "error"); 
+          return; 
+        }
+        
+        const res = await fetch(`${API_BASE}/class/${assignId}/students`, { headers: { "Authorization": "Bearer " + token } });
+        if (!res.ok) throw new Error("Failed to load students");
+        const data = await res.json();
+        const students = data.students || [];
+        
+        activeAssignId = assignId;
+        currentEditMode = editCheck.submitted && editCheck.canEdit;
+        
+        let editWarning = '';
+        if (currentEditMode) {
+          editWarning = `<div class="edit-banner mb-3"><i class="fas fa-edit text-amber-600 mr-2"></i><span class="text-sm font-medium text-amber-800">EDIT MODE: You have ${editCheck.minutesRemaining} minutes left to make changes. Previous attendance will be replaced.</span></div>`;
+        }
+        
+        document.getElementById("modalClassInfo").innerHTML = `
+          ${editWarning}
+          <div class="flex justify-between items-center">
+            <div><span class="font-semibold">${dept} | ${sem} | ${subj}</span> 📅 ${todayStr()}</div>
+            ${currentEditMode ? `<span class="text-amber-600 text-sm"><i class="fas fa-clock"></i> Edit window: ${editCheck.minutesRemaining}min left</span>` : ''}
+          </div>
+        `;
+        
+        const tbody = document.getElementById("modalStudentsList");
+        if (!students.length) { 
+          tbody.innerHTML = "<tr><td colspan='4' class='text-center py-4'>No students enrolled</td></tr>";
+        } else {
+          let existingAttendance = new Map();
+          if (currentEditMode) {
+            try {
+              const existingRes = await fetch(`${API_BASE}/attendance/existing/${assignId}?date=${todayStr()}`, { headers: { "Authorization": "Bearer " + token } });
+              if (existingRes.ok) { 
+                const existingData = await existingRes.json(); 
+                existingData.forEach(record => existingAttendance.set(record.student_id, record.status)); 
+              }
+            } catch(e) {}
+          }
+          tbody.innerHTML = "";
+          students.forEach(s => {
+            const existingStatus = existingAttendance.get(s.id) || 'present';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="font-mono">${escapeHtml(s.idcard_no)}</td>
+              <td class="font-medium">${escapeHtml(s.name)}</td>
+              <td class="text-gray-500 text-sm">${escapeHtml(s.email)}</td>
+              <td>
+                <select data-student="${s.id}" class="statusSelect border rounded-lg px-2 py-1 text-sm">
+                  <option value="present" ${existingStatus === 'present' ? 'selected' : ''}>✅ Present</option>
+                  <option value="absent" ${existingStatus === 'absent' ? 'selected' : ''}>❌ Absent</option>
+                  <option value="late" ${existingStatus === 'late' ? 'selected' : ''}>⏰ Late</option>
+                </select>
+                ${currentEditMode && existingStatus !== 'present' ? '<span class="status-edited"><i class="fas fa-pen"></i> will update</span>' : ''}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+        document.getElementById("attendanceModal").classList.remove("hidden");
+        const submitBtn = document.getElementById("modalSubmitBtn");
+        if (currentEditMode) { 
+          submitBtn.innerHTML = '<i class="fas fa-save mr-1"></i>Update Attendance (Replace Previous)'; 
+        } else { 
+          submitBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Submit Attendance'; 
+        }
+      } catch(err) { 
+        showNotification("Error loading students: " + err.message, "error"); 
+      }
+    }
+    
+    async function submitAttendance() {
+      if (!activeAssignId) return;
+      const selects = document.querySelectorAll(".statusSelect");
+      const attendanceRecords = Array.from(selects).map(sel => ({ 
+        studentId: parseInt(sel.getAttribute("data-student")), 
+        status: sel.value 
+      }));
+      if (!attendanceRecords.length) { showNotification("No students to mark", "error"); return; }
+      
+      const submitBtn = document.getElementById("modalSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="loading-spinner mr-2"></span>Processing...';
+      
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        if (!token) { handleLogout(); return; }
+        const res = await fetch(`${API_BASE}/attendance`, { 
+          method: "POST", 
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, 
+          body: JSON.stringify({ 
+            assignmentId: parseInt(activeAssignId), 
+            attendance: attendanceRecords, 
+            date: todayStr() 
+          }) 
+        });
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error || "Submission failed");
+        }
+        const result = await res.json();
+        const p = attendanceRecords.filter(a => a.status === 'present').length;
+        const a = attendanceRecords.filter(a => a.status === 'absent').length;
+        const l = attendanceRecords.filter(a => a.status === 'late').length;
+        showNotification(`${result.isEdit ? '✅ Updated!' : '✅ Saved!'} Present: ${p}, Absent: ${a}, Late: ${l}`, "success");
+        closeAttendanceModal();
+        await loadDashboard();
+      } catch(err) { 
+        showNotification("Error: " + err.message, "error"); 
+      } finally { 
+        submitBtn.disabled = false; 
+        submitBtn.innerHTML = currentEditMode ? '<i class="fas fa-save mr-1"></i>Update Attendance' : '<i class="fas fa-check mr-1"></i>Submit Attendance'; 
+      }
+    }
+    
+    function closeAttendanceModal() {
+      document.getElementById("attendanceModal").classList.add("hidden");
+      activeAssignId = null;
+      currentEditMode = false;
+    }
+    
+    function renderRecentActivity(activities) {
+      const container = document.getElementById("recentActivityList");
+      if (!activities?.length) { 
+        container.innerHTML = "<div class='text-gray-400 text-center py-4'>No recent activity</div>"; 
+        return; 
+      }
+      container.innerHTML = activities.map(act => `
+        <div class='border-b pb-2 flex items-center gap-2'>
+          <i class='fas fa-circle text-orange-300 text-xs'></i>
+          <span>${escapeHtml(act.action)} - ${escapeHtml(act.class)}</span>
+          <span class='text-gray-400 text-xs ml-auto'>${act.time}</span>
+        </div>
+      `).join('');
+    }
+    
+    function populateReportFilters() {
+      const deptSet = new Set(currentClasses.map(c => c.department));
+      const deptSel = document.getElementById("filterDept");
+      deptSel.innerHTML = '<option value="all">All Departments</option>' + Array.from(deptSet).map(d => `<option value="${d}">${d}</option>`).join('');
+      deptSel.onchange = () => updateSemesterFilter();
+      updateSemesterFilter();
+    }
+    
+    function updateSemesterFilter() {
+      const dept = document.getElementById("filterDept").value;
+      let filtered = dept === "all" ? currentClasses : currentClasses.filter(c => c.department === dept);
+      const semSet = new Set(filtered.map(c => c.semester));
+      const semSel = document.getElementById("filterSem");
+      semSel.innerHTML = '<option value="all">All Semesters</option>' + Array.from(semSet).map(s => `<option value="${s}">${s}</option>`).join('');
+      semSel.onchange = () => updateSubjectFilter();
+      updateSubjectFilter();
+    }
+    
+    function updateSubjectFilter() {
+      const dept = document.getElementById("filterDept").value, sem = document.getElementById("filterSem").value;
+      let filtered = currentClasses;
+      if (dept !== "all") filtered = filtered.filter(c => c.department === dept);
+      if (sem !== "all") filtered = filtered.filter(c => c.semester === sem);
+      const subSet = new Set(filtered.map(c => c.subject));
+      const subSel = document.getElementById("filterSubj");
+      subSel.innerHTML = '<option value="all">All Subjects</option>' + Array.from(subSet).map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+    
+    document.querySelectorAll(".rangeBtn").forEach(btn => {
+      btn.onclick = function() {
+        document.querySelectorAll(".rangeBtn").forEach(b => { 
+          b.classList.remove("btn-primary"); 
+          b.classList.add("btn-secondary"); 
+        });
+        this.classList.remove("btn-secondary"); 
+        this.classList.add("btn-primary");
+        currentRange = this.getAttribute("data-days");
+        document.getElementById("customRangeDiv").classList.toggle("hidden", currentRange !== "custom");
+      };
+    });
+    
+    async function generateReport() {
+      const dept = document.getElementById("filterDept").value, sem = document.getElementById("filterSem").value, subj = document.getElementById("filterSubj").value;
+      let startDate, endDate;
+      const today = new Date();
+      if (currentRange === "custom") {
+        startDate = document.getElementById("customStart").value; 
+        endDate = document.getElementById("customEnd").value;
+        if (!startDate || !endDate) { showNotification("Select custom dates", "error"); return; }
+      } else if (currentRange === "semester") { 
+        startDate = new Date(today.getFullYear(), 0, 1).toISOString().slice(0,10); 
+        endDate = todayStr(); 
+      } else { 
+        const days = parseInt(currentRange); 
+        startDate = new Date(today.getTime() - days*86400000).toISOString().slice(0,10); 
+        endDate = todayStr(); 
+      }
+      
+      document.getElementById("reportLoading").classList.remove("hidden");
+      document.getElementById("studentsTableDiv").classList.add("hidden");
+      document.getElementById("reportSummary").classList.add("hidden");
+      document.getElementById("alertsBox").classList.add("hidden");
+      document.getElementById("reportEmptyMsg").classList.add("hidden");
+      
+      try {
+        const token = localStorage.getItem("teacherToken") || localStorage.getItem("token");
+        if (!token) { handleLogout(); return; }
+        const res = await fetch(`${API_BASE}/reports/generate`, { 
+          method: "POST", 
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, 
+          body: JSON.stringify({ 
+            academicYear: document.getElementById("acadYear").value, 
+            department: dept, 
+            semester: sem, 
+            subject: subj, 
+            startDate, 
+            endDate 
+          }) 
+        });
+        if (!res.ok) throw new Error("Report error");
+        const report = await res.json();
+        currentReportData = report;
+        displayReport(report);
+        showNotification("Report generated!", "success");
+      } catch(err) { 
+        document.getElementById("reportEmptyMsg").classList.remove("hidden"); 
+        showNotification("Failed to generate report", "error"); 
+      } finally { 
+        document.getElementById("reportLoading").classList.add("hidden"); 
+      }
+    }
+    
+    function displayReport(report) {
+      if (!report.students?.length) { 
+        document.getElementById("reportEmptyMsg").classList.remove("hidden"); 
+        return; 
+      }
+      document.getElementById("reportSummary").classList.remove("hidden");
+      document.getElementById("studentsTableDiv").classList.remove("hidden");
+      const s = report.summary || {};
+      document.getElementById("sumOverall").innerText = (s.overallPercentage || 0) + "%";
+      document.getElementById("sumStudents").innerText = s.totalStudents || 0;
+      document.getElementById("sumAvg").innerText = s.averagePresent || 0;
+      document.getElementById("sumCritical").innerText = s.criticalStudents || 0;
+      
+      if (report.alerts && report.alerts.length > 0) {
+        document.getElementById("alertsBox").classList.remove("hidden");
+        document.getElementById("alertsList").innerHTML = report.alerts.map(alert => `
+          <div class="alert-card ${alert.type === 'critical' ? 'alert-critical' : 'alert-warning'}">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <i class="fas ${alert.type === 'critical' ? 'fa-exclamation-triangle text-red-500' : 'fa-exclamation-circle text-amber-500'}"></i>
+                  <span class="font-semibold text-gray-800">${escapeHtml(alert.studentName)}</span>
+                  <span class="text-xs px-2 py-1 rounded-full ${alert.type === 'critical' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">
+                    ${alert.type === 'critical' ? 'CRITICAL' : 'WARNING'}
+                  </span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">${escapeHtml(alert.message)}</p>
+                <div class="text-xs text-gray-500">
+                  <span class="inline-block mr-3"><i class="fas fa-building mr-1"></i>${escapeHtml(alert.department || 'N/A')}</span>
+                  <span class="inline-block mr-3"><i class="fas fa-layer-group mr-1"></i>${escapeHtml(alert.semester || 'N/A')}</span>
+                  <span class="inline-block"><i class="fas fa-book mr-1"></i>${escapeHtml(alert.subject || 'All Subjects')}</span>
+                </div>
+              </div>
+              <button class="emailAlertBtn btn-email text-sm ml-3" 
+                      data-email="${escapeHtml(alert.studentEmail)}" 
+                      data-name="${escapeHtml(alert.studentName)}" 
+                      data-percentage="${alert.percentage || 0}"
+                      data-dept="${escapeHtml(alert.department || 'N/A')}"
+                      data-sem="${escapeHtml(alert.semester || 'N/A')}"
+                      data-subject="${escapeHtml(alert.subject || 'All Subjects')}">
+                <i class="fas fa-envelope mr-1"></i>Email Student
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        //
+        
+        // Add email button event listeners for alerts
+        document.querySelectorAll('.emailAlertBtn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const email = btn.getAttribute('data-email');
+            const name = btn.getAttribute('data-name');
+            const percentage = btn.getAttribute('data-percentage');
+            const dept = btn.getAttribute('data-dept');
+            const sem = btn.getAttribute('data-sem');
+            const subject = btn.getAttribute('data-subject');
+            
+            if (email && email !== 'N/A' && email !== 'null' && email.trim() !== '') {
+              sendAttendanceEmail(email, name, percentage, dept, sem, subject);
+            } else {
+              showNotification(`Email address not available for ${name}`, "error");
+            }
+          });
+        });
+      } else {
+        document.getElementById("alertsBox").classList.add("hidden");
+      }
+      
+      const tbody = document.getElementById("reportTableBody");
+      tbody.innerHTML = "";
+      report.students.forEach(s => {
+        const percent = s.attendancePercentage || 0;
+        let statusClass, statusText;
+
+if (s.status === "No Data") {
+  statusClass = "bg-gray-100 text-gray-700";
+  statusText = "No Data";
+} else if (percent >= 75) {
+  statusClass = "bg-green-100 text-green-800";
+  statusText = "Good";
+} else if (percent >= 60) {
+  statusClass = "bg-amber-100 text-amber-800";
+  statusText = "Warning";
+} else {
+  statusClass = "bg-red-100 text-red-800";
+  statusText = "Critical";
+}
+        const hasEmail = s.email && s.email !== 'N/A' && s.email !== 'null' && s.email.trim() !== '';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="font-mono text-sm">${escapeHtml(s.idcard_no)}</td>
+          <td class="font-medium">${escapeHtml(s.name)}</td>
+          <td class="text-gray-600 text-sm">${escapeHtml(s.department || 'N/A')}</td>
+          <td class="text-gray-600 text-sm">${escapeHtml(s.semester || 'N/A')}</td>
+          <td class="text-gray-600 text-sm">${escapeHtml(s.subject || 'N/A')}</td>
+          <td class="text-center">${s.totalClasses}</td>
+          <td class="text-green-700 text-center">${s.presentCount}</td>
+          <td class="text-red-600 text-center">${s.absentCount}</td>
+          <td class="text-amber-600 text-center">${s.lateCount}</td>
+          <td>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold">${percent}%</span>
+              <div class="w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-orange-500 rounded-full" style="width:${percent}%"></div>
+              </div>
+            </div>
+          </td>
+          <td><span class="px-2 py-0.5 rounded-full text-xs ${statusClass}">${statusText}</span></td>
+          <td>
+            ${hasEmail ? `
+              <button class="emailStudentBtn btn-email text-xs px-2 py-1 rounded" 
+                      data-email="${escapeHtml(s.email)}" 
+                      data-name="${escapeHtml(s.name)}" 
+                      data-percentage="${percent}"
+                      data-dept="${escapeHtml(s.department || 'N/A')}"
+                      data-sem="${escapeHtml(s.semester || 'N/A')}"
+                      data-subject="${escapeHtml(document.getElementById("filterSubj").value !== 'all' ? document.getElementById("filterSubj").value : 'All Subjects')}">
+                <i class="fas fa-envelope mr-1"></i>Email
+              </button>
+            ` : '<span class="text-gray-400 text-xs"><i class="fas fa-ban mr-1"></i>No email</span>'}
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      
+      // Add email button event listeners for student table
+      document.querySelectorAll('.emailStudentBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const email = btn.getAttribute('data-email');
+          const name = btn.getAttribute('data-name');
+          const percentage = btn.getAttribute('data-percentage');
+          const dept = btn.getAttribute('data-dept');
+          const sem = btn.getAttribute('data-sem');
+          const subject = btn.getAttribute('data-subject');
+          
+          if (email && email !== 'N/A' && email !== 'null' && email.trim() !== '') {
+            sendAttendanceEmail(email, name, percentage, dept, sem, subject);
+          } else {
+            showNotification(`Email address not available for ${name}`, "error");
+          }
+        });
+      });
+    }
+    
+    function exportCSV() {
+      if (!currentReportData?.students?.length) { 
+        showNotification("Generate report first", "error"); 
+        return; 
+      }
+      const rows = [["ID Card","Student Name","Department","Semester","Total Classes","Present","Absent","Late","Percentage","Status"]];
+      currentReportData.students.forEach(s => rows.push([
+        s.idcard_no, s.name, s.department || 'N/A', s.semester || 'N/A',
+        s.totalClasses, s.presentCount, s.absentCount, s.lateCount,
+        s.attendancePercentage + "%", s.attendancePercentage >= 75 ? "Good" : "Warning"
+      ]));
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], {type: "text/csv"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `attendance_report_${todayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showNotification("Report exported!", "success");
+    }
+    
+    // Event Listeners
+    document.getElementById("tabDashboard").onclick = () => { 
+      document.getElementById("dashboardSection").classList.remove("hidden"); 
+      document.getElementById("reportsSection").classList.add("hidden"); 
+      document.getElementById("tabDashboard").classList.add("tab-active"); 
+      document.getElementById("tabReports").classList.remove("tab-active"); 
+    };
+    document.getElementById("tabReports").onclick = () => { 
+      document.getElementById("dashboardSection").classList.add("hidden"); 
+      document.getElementById("reportsSection").classList.remove("hidden"); 
+      document.getElementById("tabReports").classList.add("tab-active"); 
+      document.getElementById("tabDashboard").classList.remove("tab-active"); 
+      if (!currentReportData) generateReport(); 
+    };
+    document.getElementById("refreshClasses").onclick = () => loadDashboard();
+    document.getElementById("logoutBtn").onclick = (e) => { e.preventDefault(); handleLogout(); };
+    document.getElementById("closeModalX").onclick = () => closeAttendanceModal();
+    document.getElementById("modalCancelBtn").onclick = () => closeAttendanceModal();
+    document.getElementById("modalSubmitBtn").onclick = () => submitAttendance();
+    document.getElementById("genReportBtn").onclick = () => generateReport();
+    document.getElementById("exportReport").onclick = () => exportCSV();
+    document.getElementById("closeViewModalX").onclick = () => document.getElementById("viewAttendanceModal").classList.add("hidden");
+    document.getElementById("closeViewModalBtn").onclick = () => document.getElementById("viewAttendanceModal").classList.add("hidden");
+    document.getElementById("viewAttendanceModal").onclick = (e) => { 
+      if (e.target === document.getElementById("viewAttendanceModal")) 
+        document.getElementById("viewAttendanceModal").classList.add("hidden"); 
+    };
+    document.getElementById("attendanceModal").onclick = (e) => { 
+      if (e.target === document.getElementById("attendanceModal")) 
+        closeAttendanceModal(); 
+    };
+    
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    if (checkAuth()) loadDashboard();
+  </script>
+</body>
+</html>

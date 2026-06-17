@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/png" href="logo.webp">
+  <title>Admin Dashboard|College Attendance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+    .card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .stat-card { border-left-width: 4px; transition: all 0.2s; }
+    .sidebar { background: linear-gradient(180deg, #c2410c 0%, #ea580c 100%); }
+    .sidebar-item.active, .sidebar-item:hover { background-color: rgba(255,255,255,0.2); border-left: 4px solid white; }
+    .sidebar-item { transition: 0.2s; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; margin-bottom: 4px; cursor: pointer; }
+    .tab { cursor: pointer; transition: 0.2s; padding-bottom: 12px; margin-right: 20px; border-bottom: 2px solid transparent; }
+    .tab.active { color: #2563eb; border-bottom: 3px solid #3b82f6; font-weight: 600; }
+    .btn-add { background-color: #10b981; } .btn-delete { background-color: #ef4444; } .btn-primary { background-color: #3b82f6; } .btn-warning { background-color: #f59e0b; }
+    button { transition: all 0.2s ease; font-weight: 500; } button:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .clean-list { border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.5rem; }
+    .clean-list option { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body class="min-h-screen flex">
+  <!-- SIDEBAR -->
+  <div class="sidebar w-64 min-h-screen text-white p-4 hidden md:block shadow-xl">
+    <div class="flex items-center gap-3 mb-10 mt-2">
+      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center"><i class="fas fa-user-shield text-orange-600 text-lg"></i></div>
+      <div><h2 class="font-bold text-lg">Admin Panel</h2><p class="text-xs text-orange-100">College Attendance</p></div>
+    </div>
+    <nav>
+      <div class="sidebar-item active" data-sidebar="dashboard"><i class="fas fa-tachometer-alt w-5"></i><span>Dashboard</span></div>
+      <div class="sidebar-item" data-sidebar="students"><i class="fas fa-users w-5"></i><span>Students</span></div>
+      <div class="sidebar-item" data-sidebar="teachers"><i class="fas fa-chalkboard-teacher w-5"></i><span>Teachers</span></div>
+      <div class="sidebar-item" data-sidebar="subjects"><i class="fas fa-book w-5"></i><span>Subjects</span></div>
+      <div class="sidebar-item" data-sidebar="assign"><i class="fas fa-tasks w-5"></i><span>Assign Teacher</span></div>
+      <div class="sidebar-item" data-sidebar="departments"><i class="fas fa-building w-5"></i><span>Departments</span></div>
+      <div class="sidebar-item" data-sidebar="settings"><i class="fas fa-cog w-5"></i><span>Settings</span></div>
+    </nav>
+    <div class="mt-auto pt-10"><div class="bg-orange-800 p-4 rounded-lg"><h3 class="font-semibold text-sm">Need Help?</h3><p class="text-xs text-orange-200 mt-1">Contact support</p></div></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 overflow-x-hidden">
+    <header class="bg-white shadow-sm p-4 flex items-center justify-between sticky top-0 z-10">
+      <div class="flex items-center gap-3"><button class="md:hidden text-gray-600"><i class="fas fa-bars text-xl"></i></button>
+        <div><h1 class="text-2xl font-bold text-gray-800">Admin Dashboard</h1><p class="text-sm text-gray-500">System Administrator</p></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="relative"><button class="w-10 h-10 rounded-full bg-blue-100 text-blue-600"><i class="fas fa-bell"></i><span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5">3</span></button></div>
+        <div class="flex items-center gap-2">
+          <div id="adminAvatar" class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">AD</div>
+          <div class="hidden md:block">
+            <p id="currentAdminName" class="font-medium text-gray-800">Administrator</p>
+            <p id="currentAdminId" class="text-xs text-blue-600">ID: ---</p>
+            <p id="currentAdminEmail" class="text-xs text-gray-500">---</p>
+          </div>
+        </div>
+        <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg shadow hover:bg-red-600 transition flex items-center gap-2"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      </div>
+    </header>
+
+    <div class="p-6">
+      <!-- STATS CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="stat-card bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500"><div><p class="text-sm font-medium text-gray-500">Total Students</p><h3 id="totalStudents" class="text-3xl font-bold mt-2">0</h3></div><div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center"><i class="fas fa-users text-blue-500 text-xl"></i></div></div>
+        <div class="stat-card bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500"><div><p class="text-sm font-medium text-gray-500">Total Teachers</p><h3 id="totalTeachers" class="text-3xl font-bold mt-2">0</h3></div><div class="w-12 h-12 rounded-full bg-green-100"><i class="fas fa-chalkboard-teacher text-green-500 text-xl"></i></div></div>
+        <div class="stat-card bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-500"><div><p class="text-sm font-medium text-gray-500">Total Subjects</p><h3 id="totalSubjects" class="text-3xl font-bold mt-2">0</h3></div><div class="w-12 h-12 rounded-full bg-yellow-100"><i class="fas fa-book text-yellow-500 text-xl"></i></div></div>
+        <div class="stat-card bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500"><div><p class="text-sm font-medium text-gray-500">Avg Attendance</p><h3 id="avgAttendance" class="text-3xl font-bold mt-2">0%</h3></div><div class="w-12 h-12 rounded-full bg-red-100"><i class="fas fa-chart-line text-red-500 text-xl"></i></div></div>
+      </div>
+
+      <!-- TABS CONTAINER -->
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="border-b border-gray-200 px-4 flex overflow-x-auto">
+          <button data-tab="overview" class="tab active py-3 px-4 font-medium text-gray-600"><i class="fas fa-chart-pie mr-2"></i>Overview</button>
+          <button data-tab="students" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-users mr-2"></i>Students</button>
+          <button data-tab="teachers" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-chalkboard-teacher mr-2"></i>Teachers</button>
+          <button data-tab="subjects" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-book mr-2"></i>Subjects</button>
+          <button data-tab="assign" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-tasks mr-2"></i>Assign Teacher</button>
+          <button data-tab="departments" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-building mr-2"></i>Departments</button>
+          <button data-tab="settings" class="tab py-3 px-4 font-medium text-gray-600"><i class="fas fa-cog mr-2"></i>Settings</button>
+        </div>
+
+        <div class="p-6">
+          <!-- OVERVIEW -->
+          <section id="overview" class="tab-panel"><div class="grid lg:grid-cols-2 gap-6"><div class="bg-white p-4 rounded-xl border"><canvas id="trendChart" height="250"></canvas></div><div class="bg-white p-4 rounded-xl border"><h3 class="font-semibold">Top Classes</h3><ul id="topClasses" class="mt-3 space-y-2"></ul></div></div></section>
+          
+          <!-- STUDENTS SECTION -->
+          <section id="students" class="hidden tab-panel">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-gray-50 p-6 rounded-xl border"><h4 class="font-semibold text-lg mb-4"><i class="fas fa-user-plus text-blue-500"></i> Add Student</h4><div class="space-y-3"><input id="stuName" placeholder="Student Name" class="w-full border p-3 rounded-lg"><input id="stuIdcard" placeholder="ID Card No" class="w-full border p-3 rounded-lg"><select id="stuDept" class="w-full border p-3 rounded-lg"></select><select id="stuSem" class="w-full border p-3 rounded-lg"></select><input type="number" id="year" placeholder="Year (e.g. 2026)" class="w-full border p-3 rounded-lg"><button id="addStudent" class="btn-add text-white px-4 py-3 rounded-lg w-full"><i class="fas fa-plus"></i> Add Student</button></div></div>
+              <div class="bg-gray-50 p-6 rounded-xl border"><h4 class="font-semibold text-lg mb-4"><i class="fas fa-filter"></i> Filter & Manage</h4><select id="filterStudentDept" class="w-full border p-3 rounded-lg mb-3"></select><select id="filterStudentSem" class="w-full border p-3 rounded-lg mb-3"></select><select id="filterStudentYear" class="w-full border p-3 rounded-lg mb-3"></select><div class="grid grid-cols-2 gap-3 mb-4"><button id="applyStudentFilter" class="btn-primary text-white px-4 py-2 rounded-lg">Apply</button><button id="resetStudentFilter" class="bg-gray-500 text-white px-4 py-2 rounded-lg">Reset</button></div><h4 class="font-semibold mt-4 mb-2">Student List</h4><select id="studentList" class="w-full border rounded-lg mb-3 clean-list" size="6"></select><div class="grid grid-cols-3 gap-2"><button id="deleteStudent" class="btn-delete text-white px-3 py-2 rounded-lg"><i class="fas fa-trash"></i> Delete</button><button id="promoteStudentBtn" class="btn-warning text-white px-3 py-2 rounded-lg"><i class="fas fa-arrow-up"></i> Promote</button><button id="graduateStudentBtn" class="bg-purple-600 text-white px-3 py-2 rounded-lg"><i class="fas fa-graduation-cap"></i> Graduate</button></div></div>
+            </div>
+          </section>
+
+          <!-- TEACHERS -->
+          <section id="teachers" class="hidden tab-panel"><div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="bg-gray-50 p-6 rounded-xl"><h4 class="font-semibold text-lg">Add Teacher</h4><input id="teachName" placeholder="Name" class="w-full border p-3 rounded-lg my-2"><input id="teachIdcard" placeholder="ID Card" class="w-full border p-3 rounded-lg my-2"><button id="addTeacher" class="btn-add text-white px-4 py-3 rounded-lg w-full">Add Teacher</button></div><div class="bg-gray-50 p-6 rounded-xl"><h4 class="font-semibold text-lg">Teacher List</h4><select id="teacherListUI" class="w-full border rounded-lg clean-list mb-3" size="8"></select><button id="deleteTeacherBtn" class="btn-delete text-white px-4 py-3 rounded-lg w-full">Delete Selected</button></div></div></section>
+
+          <!-- SUBJECTS -->
+          <section id="subjects" class="hidden tab-panel"><div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="bg-gray-50 p-6 rounded-xl"><h4 class="font-semibold text-lg">Add Subject</h4><input id="subName" placeholder="Subject Name" class="w-full border p-3 rounded-lg my-2"><select id="subDept" class="w-full border p-3 rounded-lg my-2"></select><select id="subSem" class="w-full border p-3 rounded-lg my-2"></select><button id="addSubjectBtn" class="btn-add text-white px-4 py-3 rounded-lg w-full">Add Subject</button></div><div class="bg-gray-50 p-6 rounded-xl"><h4 class="font-semibold text-lg">Filter Subjects</h4><select id="subFilterDept" class="w-full border p-3 rounded-lg my-2"></select><select id="subFilterSem" class="w-full border p-3 rounded-lg my-2"></select><button id="applySubjectFilter" class="btn-primary text-white px-4 py-2 rounded-lg mb-3 w-full">Apply</button><select id="subjectListUI" class="w-full border rounded-lg clean-list mb-3" size="6"></select><button id="deleteSubjectBtn" class="btn-delete text-white px-3 py-2 rounded-lg w-full">Delete Selected</button><button id="deleteAllSubjectsBtn" class="bg-red-700 text-white px-3 py-2 rounded-lg w-full mt-2">Delete All Subjects</button></div></div></section>
+
+          <!-- ASSIGN TEACHER -->
+          <section id="assign" class="hidden tab-panel"><div class="bg-gray-50 p-6 rounded-xl"><h3 class="text-xl font-semibold mb-4">Assign Teacher</h3><div class="grid md:grid-cols-2 gap-4"><select id="teacherList" class="border p-3 rounded-lg"></select><select id="deptForTeacher" class="border p-3 rounded-lg"></select><select id="semForTeacher" class="border p-3 rounded-lg"></select><select id="subForTeacher" class="border p-3 rounded-lg"></select></div><button id="assignTeacherBtn" class="btn-primary text-white px-4 py-3 rounded-lg w-full my-4">Assign Teacher</button><div class="flex gap-3 my-3"><select id="filterTeacherDept" class="border p-2 rounded-lg flex-1"></select><select id="filterTeacherSem" class="border p-2 rounded-lg flex-1"></select><button id="filterTeacherBtn" class="btn-primary text-white px-3 py-2 rounded-lg">Filter</button><button id="resetTeacherBtn" class="bg-gray-500 text-white px-3 py-2 rounded-lg">Reset</button></div><h4 class="font-semibold mt-4">Assigned Teachers</h4><ul id="assignedTeacherList" class="space-y-2 mt-2 max-h-80 overflow-y-auto"></ul><button id="deleteAllAssignmentsBtn" class="bg-red-700 text-white px-4 py-3 rounded-lg w-full mt-4">Delete All Assignments</button></div></section>
+
+          <!-- DEPARTMENT SECTION -->
+          <section id="departments" class="hidden tab-panel">
+            <div class="bg-white p-6 rounded-xl shadow border">
+              <h3 class="text-xl font-bold mb-4"><i class="fas fa-building text-orange-500"></i> Department & Semester Overview</h3>
+              <div class="grid md:grid-cols-3 gap-4 mb-6">
+                <select id="deptOverviewSelect" class="border p-3 rounded-lg"><option value="">Select Department</option></select>
+                <select id="semOverviewSelect" class="border p-3 rounded-lg"><option value="">Select Semester</option></select>
+                <button id="loadDeptStatsBtn" class="btn-primary text-white px-4 py-3 rounded-lg">Show Students</button>
+              </div>
+              <div id="deptStudentList" class="border-t pt-4 space-y-3 max-h-96 overflow-y-auto"></div>
+              <div class="mt-6 flex gap-4 justify-end border-t pt-4">
+                <button id="bulkPromoteSemesterBtn" class="btn-warning text-white px-6 py-2 rounded-lg"><i class="fas fa-arrow-up"></i> Promote All (This Semester)</button>
+                <button id="bulkGraduateSemesterBtn" class="bg-purple-600 text-white px-6 py-2 rounded-lg"><i class="fas fa-graduation-cap"></i> Graduate All (Passout)</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section id="settings" class="hidden tab-panel"><div class="bg-orange-50 p-6 rounded-xl"><h3 class="text-2xl font-bold">Admin Management</h3><div class="bg-white p-5 rounded-lg mt-4"><div class="grid md:grid-cols-2 gap-4"><input id="newAdminName" placeholder="Full Name" class="border p-3 rounded-lg"><input id="newAdminId" placeholder="ID Card" class="border p-3 rounded-lg"><input id="newAdminEmail" placeholder="Email" class="border p-3 rounded-lg"><input id="newAdminPassword" type="password" placeholder="Password" class="border p-3 rounded-lg"></div><button id="addAdminBtn" class="btn-add text-white px-6 py-3 rounded-lg mt-4">Add Admin</button></div><div id="adminList" class="grid md:grid-cols-2 gap-4 mt-6"></div></div></section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-5 right-5 hidden px-4 py-3 rounded-lg shadow-lg z-50 bg-green-500 text-white"></div>
+  <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center hidden z-50"><div class="bg-white p-6 rounded-xl w-96"><p id="confirmText" class="font-medium mb-4">Are you sure?</p><div class="flex justify-end gap-3"><button id="confirmYes" class="bg-red-500 text-white px-4 py-2 rounded-lg">Yes</button><button onclick="closeConfirm()" class="bg-gray-300 px-4 py-2 rounded-lg">Cancel</button></div></div></div>
+
+  <script>
+    const API = 'https://attendance-backend-lumo.onrender.com';
+    
+    // Check if token exists
+    let adminToken = localStorage.getItem('token');
+    if (!adminToken) {
+      alert("You are not logged in! Please login first.");
+      window.location.href = "login.html";
+    }
+    
+    const headers = () => ({ 
+      'Authorization': 'Bearer ' + adminToken, 
+      'Content-Type': 'application/json' 
+    });
+    
+    // Load and display admin info from localStorage or API
+    async function loadAdminInfo() {
+      try {
+        // First try to get from localStorage
+        let adminInfo = localStorage.getItem('adminInfo');
+        
+        if (adminInfo) {
+          adminInfo = JSON.parse(adminInfo);
+          updateAdminDisplay(adminInfo);
+        }
+        
+        // Also fetch fresh data from API to ensure accuracy
+        const res = await fetch(API + '/api/admin/profile', { headers: headers() });
+        if (res.ok) {
+          const freshAdmin = await res.json();
+          updateAdminDisplay(freshAdmin);
+          localStorage.setItem('adminInfo', JSON.stringify(freshAdmin));
+        }
+      } catch (err) {
+        console.error("Error loading admin info:", err);
+        // Fallback - try to decode from token
+        try {
+          const token = localStorage.getItem('token');
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          updateAdminDisplay({ name: payload.name, idcard_no: 'Admin', email: 'admin@college.edu' });
+        } catch(e) {
+          console.error("Cannot decode token");
+        }
+      }
+    }
+    
+    function updateAdminDisplay(admin) {
+      if (admin) {
+        document.getElementById("currentAdminName").textContent = admin.name || "Administrator";
+        document.getElementById("currentAdminId").textContent = "ID: " + (admin.idcard_no || "ADMIN001");
+        document.getElementById("currentAdminEmail").textContent = admin.email || "admin@college.edu";
+        const initials = (admin.name || "AD").split(" ").map(word => word[0]).join("").substring(0, 2).toUpperCase();
+        document.getElementById("adminAvatar").textContent = initials;
+      }
+    }
+    
+    function showToast(msg, type='success') { 
+      const toast=document.getElementById('toast'); 
+      toast.innerHTML=`<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`; 
+      toast.className=`fixed top-5 right-5 px-4 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 ${type==='success'?'bg-green-500':'bg-red-500'} text-white`; 
+      toast.classList.remove('hidden'); 
+      setTimeout(()=>toast.classList.add('hidden'),3000); 
+    }
+    
+    let confirmCallback=null; 
+    function showConfirm(msg,cb){ confirmCallback=cb; document.getElementById('confirmText').textContent=msg; document.getElementById('confirmModal').classList.remove('hidden'); }
+    function closeConfirm(){ document.getElementById('confirmModal').classList.add('hidden'); confirmCallback=null; }
+    document.getElementById('confirmYes').onclick=()=>{ if(confirmCallback) confirmCallback(); closeConfirm(); };
+    
+    // LOGOUT FUNCTION
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('adminInfo');
+      window.location.href = "login.html";
+    }
+    
+    document.getElementById('logoutBtn').onclick = (e) => {
+      e.preventDefault();
+      showConfirm("Are you sure you want to logout?", () => {
+        logout();
+      });
+    };
+    
+    // SIDEBAR & TAB SWITCHING
+    const sidebarItems = document.querySelectorAll('.sidebar-item');
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    
+    function switchTab(tabId) {
+      panels.forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+      tabs.forEach(t => t.classList.remove('active'));
+      const activeTab = document.querySelector(`.tab[data-tab="${tabId}"]`);
+      if (activeTab) activeTab.classList.add('active');
+      if(tabId === 'students') { loadStudents(); loadFilterYears(); loadDepartmentsAndSemestersForFilters(); }
+      if(tabId === 'subjects') { loadSubjects(); loadDepartmentsAndSemestersForFilters(); }
+      if(tabId === 'assign') { loadAssignedTeachers(); }
+      if(tabId === 'departments') { loadDepartmentsForOverview(); }
+    }
+    
+    sidebarItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.getAttribute('data-sidebar');
+        if(target) switchTab(target);
+        sidebarItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+    
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        switchTab(target);
+        sidebarItems.forEach(i => i.classList.remove('active'));
+        const activeSidebar = document.querySelector(`.sidebar-item[data-sidebar="${target}"]`);
+        if (activeSidebar) activeSidebar.classList.add('active');
+      });
+    });
+    
+    // Helper: Load Departments & populate cascading semesters
+    async function loadDepartmentsAndSemestersForFilters() {
+      try {
+        const res = await fetch(API+"/api/admin/departments", {headers: headers()});
+        const depts = await res.json();
+        const deptSelects = ['stuDept', 'subDept', 'deptForTeacher', 'filterStudentDept', 'subFilterDept', 'filterTeacherDept', 'deptOverviewSelect'];
+        deptSelects.forEach(id => {
+          const sel = document.getElementById(id);
+          if(sel) { 
+            let old = sel.value; 
+            sel.innerHTML = '<option value="">Select Department</option>'; 
+            depts.forEach(d => sel.innerHTML += `<option value="${d.id}">${d.name}</option>`); 
+            if(old && depts.some(d=>d.id==old)) sel.value = old; 
+            else sel.value=""; 
+          }
+        });
+      } catch(e) { console.error(e); }
+    }
+    
+    async function loadSemesterDropdown(deptId, targetId) {
+      const dropdown = document.getElementById(targetId);
+      if(!dropdown || !deptId) { 
+        if(dropdown) dropdown.innerHTML='<option value="">Select Semester</option>'; 
+        return; 
+      }
+      dropdown.innerHTML = '<option value="">Loading...</option>';
+      try {
+        const res = await fetch(API+`/api/admin/semesters?department_id=${deptId}`, {headers: headers()});
+        const sems = await res.json();
+        dropdown.innerHTML = '<option value="">Select Semester</option>';
+        sems.forEach(sem => dropdown.innerHTML += `<option value="${sem.id}">${sem.name}</option>`);
+      } catch(e) { dropdown.innerHTML='<option value="">Error</option>'; }
+    }
+    
+    async function updateSubjectDropdown() {
+      const deptId = document.getElementById('deptForTeacher')?.value;
+      const semId = document.getElementById('semForTeacher')?.value;
+      const subSelect = document.getElementById('subForTeacher');
+      if(!deptId || !semId) { subSelect.innerHTML='<option value="">Select Subject</option>'; return; }
+      const res = await fetch(API+`/api/admin/subjects?department_id=${deptId}&semester_id=${semId}`, {headers: headers()});
+      const data = await res.json();
+      subSelect.innerHTML = '<option value="">Select Subject</option>';
+      data.subjects?.forEach(s => subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+    }
+    
+    // Stats & Dashboard data
+    async function loadStatsAndData() {
+      try {
+        const statsRes = await fetch(API+'/api/admin/stats', {headers: headers()});
+        const stats = await statsRes.json();
+        document.getElementById('totalStudents').textContent = stats.totalStudents||0;
+        document.getElementById('totalTeachers').textContent = stats.totalTeachers||0;
+        document.getElementById('totalSubjects').textContent = stats.totalSubjects||0;
+        document.getElementById('avgAttendance').textContent = (stats.avgAttendance||0)+'%';
+        
+        const dataRes = await fetch(API+'/api/admin/dashboard', {headers: headers()});
+        const data = await dataRes.json();
+        if(data.teachers) {
+          document.getElementById('teacherList').innerHTML = '<option value="">Select Teacher</option>'+data.teachers.map(t=>`<option value="${t.id}">${t.name} (${t.idcard_no})</option>`).join('');
+          document.getElementById('teacherListUI').innerHTML = data.teachers.map(t=>`<option value="${t.id}">${t.name} (${t.idcard_no})</option>`).join('');
+        }
+      } catch(e) { console.error(e); }
+    }
+    
+    // Student CRUD
+    async function addStudent() {
+      const name = document.getElementById("stuName").value.trim();
+      const idcard = document.getElementById("stuIdcard").value.trim();
+      const dept = document.getElementById("stuDept").value;
+      const sem = document.getElementById("stuSem").value;
+      const year = document.getElementById("year").value;
+      if(!name||!idcard||!dept||!sem||!year) return alert("All fields required");
+      const res = await fetch(API+"/api/admin/add-student", {method:"POST", headers:headers(), body:JSON.stringify({name,idcard_no:idcard,department_id:dept,semester_id:sem,year})});
+      const data = await res.json();
+      if(res.ok) { 
+        showToast(data.message); 
+        document.getElementById("stuName").value=""; 
+        document.getElementById("stuIdcard").value=""; 
+        document.getElementById("year").value=""; 
+        loadStudents(); 
+        loadStatsAndData(); 
+      } else showToast(data.error,"error");
+    }
+    
+    async function loadStudents() {
+      const deptId = document.getElementById("filterStudentDept").value;
+      const semId = document.getElementById("filterStudentSem").value;
+      const year = document.getElementById("filterStudentYear").value;
+      let url = API+"/api/admin/filter-students?";
+      if(deptId) url+=`deptId=${deptId}&`; 
+      if(semId) url+=`semId=${semId}&`; 
+      if(year) url+=`year=${year}`;
+      const res = await fetch(url, {headers: headers()});
+      const data = await res.json();
+      const list = document.getElementById("studentList");
+      list.innerHTML = "";
+      data.students?.forEach(s => list.innerHTML += `<option value="${s.id}">${s.name} (${s.idcard_no}) - ${s.department_name} - ${s.semester_name} Year:${s.year}</option>`);
+    }
+    
+    async function deleteStudent() { const id = document.getElementById("studentList").value; if(!id) return alert("Select student"); showConfirm("Delete student?", async()=>{ const res = await fetch(`${API}/api/admin/delete-student/${id}`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadStudents(); loadStatsAndData(); } else showToast(json.error,"error"); }); }
+    async function promoteStudent() { const id = document.getElementById("studentList").value; if(!id) return alert("Select student"); showConfirm("Promote to next semester?", async()=>{ const res = await fetch(`${API}/api/admin/promote-student/${id}`,{method:"POST",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadStudents(); loadStatsAndData(); } else showToast(json.error,"error"); }); }
+    async function graduateStudent() { const id = document.getElementById("studentList").value; if(!id) return alert("Select student"); showConfirm("Mark as graduated?", async()=>{ const res = await fetch(`${API}/api/admin/graduate-student/${id}`,{method:"POST",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadStudents(); loadStatsAndData(); } else showToast(json.error,"error"); }); }
+    async function loadFilterYears() { 
+      const res = await fetch(API+"/api/admin/student-years",{headers:headers()}); 
+      const data=await res.json(); 
+      const yearSelect=document.getElementById("filterStudentYear"); 
+      if(yearSelect){ 
+        yearSelect.innerHTML='<option value="">All Years</option>'; 
+        data.years?.forEach(y=>yearSelect.innerHTML+=`<option value="${y}">${y}</option>`); 
+      } 
+    }
+    
+    // Subjects
+    async function addSubject() { const name=document.getElementById("subName").value.trim(), dept=document.getElementById("subDept").value, sem=document.getElementById("subSem").value; if(!name||!dept||!sem) return alert("Fill all"); const res=await fetch(API+"/api/admin/add-subject",{method:"POST",headers:headers(),body:JSON.stringify({name,department_id:dept,semester_id:sem})}); const data=await res.json(); if(res.ok){ showToast(data.message); loadSubjects(); document.getElementById("subName").value=""; } else showToast(data.error,"error");}
+    async function loadSubjects() { const dept=document.getElementById("subFilterDept")?.value, sem=document.getElementById("subFilterSem")?.value; let url=API+"/api/admin/subjects?"; if(dept) url+=`department_id=${dept}&`; if(sem) url+=`semester_id=${sem}`; const res=await fetch(url,{headers:headers()}); const data=await res.json(); const list=document.getElementById("subjectListUI"); list.innerHTML=""; data.subjects?.forEach(s=>list.innerHTML+=`<option value="${s.id}">${s.name} (${s.department_name} - ${s.semester_name})</option>`); }
+    async function deleteSubject() { const id=document.getElementById("subjectListUI").value; if(!id) return alert("Select subject"); showConfirm("Delete subject?", async()=>{ const res=await fetch(`${API}/api/admin/delete-subject/${id}`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadSubjects(); loadStatsAndData(); } else showToast(json.error,"error"); }); }
+    async function deleteAllSubjects() { showConfirm("Delete ALL subjects?", async()=>{ const res=await fetch(`${API}/api/admin/delete-all-subjects`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadSubjects(); loadStatsAndData(); } else showToast(json.error,"error"); }); }
+    
+    // Teacher & Assignments
+    async function addTeacher(){ const name=document.getElementById("teachName").value.trim(), idcard=document.getElementById("teachIdcard").value.trim(); if(!name||!idcard) return alert("Both required"); const res=await fetch(API+"/api/admin/add-teacher",{method:"POST",headers:headers(),body:JSON.stringify({name,idcard_no:idcard})}); const data=await res.json(); if(res.ok){ showToast(data.message); loadStatsAndData(); document.getElementById("teachName").value=""; document.getElementById("teachIdcard").value=""; } else showToast(data.error,"error");}
+    async function deleteTeacher(){ const id=document.getElementById("teacherListUI").value; if(!id) return alert("Select teacher"); showConfirm("Delete teacher?", async()=>{ const res=await fetch(`${API}/api/admin/delete-teacher/${id}`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadStatsAndData(); } else showToast(json.error,"error"); });}
+    async function assignTeacher(){ const tid=document.getElementById("teacherList").value, did=document.getElementById("deptForTeacher").value, sid=document.getElementById("semForTeacher").value, subid=document.getElementById("subForTeacher").value; if(!tid||!did||!sid||!subid) return alert("All fields"); const res=await fetch(API+"/api/admin/assign-teacher",{method:"POST",headers:headers(),body:JSON.stringify({teacher_id:tid,department_id:did,semester_id:sid,subject_id:subid})}); const data=await res.json(); if(res.ok){ showToast(data.message); loadAssignedTeachers(); } else showToast(data.error,"error");}
+    async function loadAssignedTeachers(){ const dept=document.getElementById("filterTeacherDept")?.value, sem=document.getElementById("filterTeacherSem")?.value; let url=API+"/api/admin/assigned-teachers?"; if(dept) url+=`deptId=${dept}&`; if(sem) url+=`semId=${sem}`; const res=await fetch(url,{headers:headers()}); const data=await res.json(); const container=document.getElementById("assignedTeacherList"); container.innerHTML=""; data.assignedTeachers?.forEach(row=>{ container.innerHTML+=`<li class="flex justify-between items-center p-3 bg-white rounded-lg border"><div><span class="font-medium">${row.teacher_name}</span> - ${row.subject_name}<div class="text-xs text-gray-500">${row.department_name}, ${row.semester_name}</div></div><button onclick="deleteAssignment(${row.id})" class="btn-delete text-white px-3 py-1 rounded text-sm">Remove</button></li>`; }); }
+    window.deleteAssignment=async(id)=>{ showConfirm("Remove assignment?", async()=>{ const res=await fetch(`${API}/api/admin/delete-assignment/${id}`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadAssignedTeachers(); } else showToast(json.error,"error"); }); };
+    async function deleteAllAssignments(){ showConfirm("Delete ALL assignments?", async()=>{ const res=await fetch(`${API}/api/admin/delete-all-assignments`,{method:"DELETE",headers:headers()}); const json=await res.json(); if(res.ok){ showToast(json.message); loadAssignedTeachers(); } else showToast(json.error,"error"); }); }
+    
+    // Departments overview & bulk actions
+    async function loadDepartmentsForOverview() { 
+      const res=await fetch(API+"/api/admin/departments",{headers:headers()}); 
+      const depts=await res.json(); 
+      const sel=document.getElementById("deptOverviewSelect"); 
+      if(sel){ 
+        let old=sel.value; 
+        sel.innerHTML='<option value="">Select Department</option>'; 
+        depts.forEach(d=>sel.innerHTML+=`<option value="${d.id}">${d.name}</option>`); 
+        if(old) sel.value=old; 
+      } 
+    }
+    
+    async function loadStudentsByDeptSem() { 
+      const deptId=document.getElementById("deptOverviewSelect").value; 
+      const semId=document.getElementById("semOverviewSelect").value; 
+      if(!deptId) return alert("Select department"); 
+      let url=API+`/api/admin/filter-students?deptId=${deptId}`; 
+      if(semId) url+=`&semId=${semId}`; 
+      const res=await fetch(url,{headers:headers()}); 
+      const data=await res.json(); 
+      const container=document.getElementById("deptStudentList"); 
+      container.innerHTML=`<div class="font-bold mb-2">📚 Students (${data.students?.length||0})</div>`; 
+      data.students?.forEach(s=>{ 
+        container.innerHTML+=`<div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border"><div><span class="font-medium">${s.name}</span> (${s.idcard_no}) - ${s.semester_name} Year:${s.year}</div><div class="flex gap-2"><button onclick="promoteSingleStudent(${s.id})" class="btn-warning text-white px-2 py-1 rounded text-xs">Promote</button><button onclick="graduateSingleStudent(${s.id})" class="bg-purple-600 text-white px-2 py-1 rounded text-xs">Graduate</button></div></div>`; 
+      }); 
+      if(data.students?.length===0) container.innerHTML+="<p class='text-gray-400'>No students in this filter.</p>"; 
+      window.promoteSingleStudent = async (id) => { const res=await fetch(`${API}/api/admin/promote-student/${id}`,{method:"POST",headers:headers()}); const json=await res.json(); showToast(json.message); loadStudentsByDeptSem(); loadStatsAndData(); }; 
+      window.graduateSingleStudent = async (id) => { showConfirm("Graduate this student?", async()=>{ const res=await fetch(`${API}/api/admin/graduate-student/${id}`,{method:"POST",headers:headers()}); const json=await res.json(); showToast(json.message); loadStudentsByDeptSem(); loadStatsAndData(); }); }; 
+    }
+    
+    async function bulkPromoteSemester(){ const deptId=document.getElementById("deptOverviewSelect").value; const semId=document.getElementById("semOverviewSelect").value; if(!deptId||!semId) return alert("Select both Department and Semester"); showConfirm(`Promote ALL students in this semester to next?`, async()=>{ const res=await fetch(`${API}/api/admin/bulk-promote-semester`,{method:"POST",headers:headers(),body:JSON.stringify({department_id:deptId,semester_id:semId})}); const json=await res.json(); showToast(json.message); loadStudentsByDeptSem(); loadStatsAndData(); }); }
+    async function bulkGraduateSemester(){ const deptId=document.getElementById("deptOverviewSelect").value; const semId=document.getElementById("semOverviewSelect").value; if(!deptId||!semId) return alert("Select Department and Semester"); showConfirm(`Graduate ALL students in this semester?`, async()=>{ const res=await fetch(`${API}/api/admin/bulk-graduate-semester`,{method:"POST",headers:headers(),body:JSON.stringify({department_id:deptId,semester_id:semId})}); const json=await res.json(); showToast(json.message); loadStudentsByDeptSem(); loadStatsAndData(); }); }
+    
+    // Admin settings
+    async function loadAdmins(){ const res=await fetch(API+"/api/admin/all-admins",{headers:headers()}); const data=await res.json(); const container=document.getElementById("adminList"); container.innerHTML=""; data.admins?.forEach(ad=>{ container.innerHTML+=`<div class="bg-gray-50 p-4 rounded-xl flex justify-between"><div><div class="font-bold">${ad.name}</div><div class="text-sm">${ad.idcard_no}<br>${ad.email}</div></div><button onclick="deleteAdmin(${ad.id})" class="btn-delete text-white px-3 py-1 rounded">Delete</button></div>`; }); }
+    async function addAdmin(){ const name=document.getElementById("newAdminName").value, idc=document.getElementById("newAdminId").value, email=document.getElementById("newAdminEmail").value, pass=document.getElementById("newAdminPassword").value; if(!name||!idc||!email||!pass) return alert("All fields"); const res=await fetch(API+"/api/admin/add-admin",{method:"POST",headers:headers(),body:JSON.stringify({name,idcard_no:idc,email,password:pass})}); const data=await res.json(); showToast(data.message); if(res.ok){ loadAdmins(); document.getElementById("newAdminName").value="";document.getElementById("newAdminId").value="";document.getElementById("newAdminEmail").value="";document.getElementById("newAdminPassword").value=""; } }
+    window.deleteAdmin=async(id)=>{ showConfirm("Delete admin?", async()=>{ const res=await fetch(`${API}/api/admin/delete-admin/${id}`,{method:"DELETE",headers:headers()}); const json=await res.json(); showToast(json.message); loadAdmins(); }); };
+    
+    // Event bindings
+    document.getElementById('addStudent')?.addEventListener('click',addStudent);
+    document.getElementById('applyStudentFilter')?.addEventListener('click',loadStudents);
+    document.getElementById('resetStudentFilter')?.addEventListener('click',()=>{ document.getElementById("filterStudentDept").value=""; document.getElementById("filterStudentSem").innerHTML='<option value="">Select Semester</option>'; document.getElementById("filterStudentYear").value=""; loadStudents(); });
+    document.getElementById('deleteStudent')?.addEventListener('click',deleteStudent);
+    document.getElementById('promoteStudentBtn')?.addEventListener('click',promoteStudent);
+    document.getElementById('graduateStudentBtn')?.addEventListener('click',graduateStudent);
+    document.getElementById('addTeacher')?.addEventListener('click',addTeacher);
+    document.getElementById('deleteTeacherBtn')?.addEventListener('click',deleteTeacher);
+    document.getElementById('addSubjectBtn')?.addEventListener('click',addSubject);
+    document.getElementById('deleteSubjectBtn')?.addEventListener('click',deleteSubject);
+    document.getElementById('deleteAllSubjectsBtn')?.addEventListener('click',deleteAllSubjects);
+    document.getElementById('applySubjectFilter')?.addEventListener('click',loadSubjects);
+    document.getElementById('assignTeacherBtn')?.addEventListener('click',assignTeacher);
+    document.getElementById('filterTeacherBtn')?.addEventListener('click',loadAssignedTeachers);
+    document.getElementById('resetTeacherBtn')?.addEventListener('click',()=>{ document.getElementById("filterTeacherDept").value=""; document.getElementById("filterTeacherSem").innerHTML='<option value="">Select Semester</option>'; loadAssignedTeachers(); });
+    document.getElementById('deleteAllAssignmentsBtn')?.addEventListener('click',deleteAllAssignments);
+    document.getElementById('loadDeptStatsBtn')?.addEventListener('click',loadStudentsByDeptSem);
+    document.getElementById('bulkPromoteSemesterBtn')?.addEventListener('click',bulkPromoteSemester);
+    document.getElementById('bulkGraduateSemesterBtn')?.addEventListener('click',bulkGraduateSemester);
+    document.getElementById('addAdminBtn')?.addEventListener('click',addAdmin);
+    document.getElementById('semForTeacher')?.addEventListener('change',updateSubjectDropdown);
+    
+    // Event listeners for cascading dropdowns
+    document.getElementById('stuDept')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'stuSem'));
+    document.getElementById('subDept')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'subSem'));
+    document.getElementById('deptForTeacher')?.addEventListener('change', (e) => { loadSemesterDropdown(e.target.value, 'semForTeacher'); updateSubjectDropdown(); });
+    document.getElementById('filterStudentDept')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'filterStudentSem'));
+    document.getElementById('subFilterDept')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'subFilterSem'));
+    document.getElementById('filterTeacherDept')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'filterTeacherSem'));
+    document.getElementById('deptOverviewSelect')?.addEventListener('change', (e) => loadSemesterDropdown(e.target.value, 'semOverviewSelect'));
+    
+    // Initial load
+    loadAdminInfo();
+    loadStatsAndData();
+    loadDepartmentsAndSemestersForFilters();
+    loadStudents();
+    loadSubjects();
+    loadAssignedTeachers();
+    loadAdmins();
+    loadFilterYears();
+  </script>
+</body>
+</html>
